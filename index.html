@@ -2109,6 +2109,7 @@ textarea.input {
     weekdayRemovedSlots: [],
     weekendRemovedSlots: [],
     dateSlotOverrides: {}, // { "YYYY-MM-DD": ["10:00", ...] }
+    dateRemovedOverrides: {}, // { "YYYY-MM-DD": ["17:00", ...] }
     weekdayOpen: "10:00",
     weekdayClose: "17:00",
     weekendOpen: "10:00",
@@ -2205,6 +2206,7 @@ textarea.input {
       weekdayRemovedSlots: Array.isArray(saved.weekdayRemovedSlots) ? saved.weekdayRemovedSlots : [],
       weekendRemovedSlots: Array.isArray(saved.weekendRemovedSlots) ? saved.weekendRemovedSlots : [],
       dateSlotOverrides: saved.dateSlotOverrides && typeof saved.dateSlotOverrides === "object" ? saved.dateSlotOverrides : {},
+      dateRemovedOverrides: saved.dateRemovedOverrides && typeof saved.dateRemovedOverrides === "object" ? saved.dateRemovedOverrides : {},
       weekdayOpen: saved.weekdayOpen || DEFAULT_SCHEDULE.weekdayOpen,
       weekdayClose: saved.weekdayClose || DEFAULT_SCHEDULE.weekdayClose,
       weekendOpen: saved.weekendOpen || DEFAULT_SCHEDULE.weekendOpen,
@@ -2259,17 +2261,22 @@ textarea.input {
       ? new Set(schedule.weekdayRemovedSlots || [])
       : scope === "weekend"
         ? new Set(schedule.weekendRemovedSlots || [])
-        : new Set();
+        : scope === "date"
+          ? new Set((schedule.dateRemovedOverrides && schedule.dateRemovedOverrides[state.adminSlotDate]) || [])
+          : new Set();
+    const dateActive = scope === "date" && schedule.dateSlotOverrides && Array.isArray(schedule.dateSlotOverrides[state.adminSlotDate])
+      ? schedule.dateSlotOverrides[state.adminSlotDate]
+      : [];
     const pool = scope === "weekday"
       ? [...ALL_TIME_CANDIDATES, ...(schedule.customSlots || []), ...(schedule.weekdaySlots || [])]
       : scope === "weekend"
         ? [...ALL_TIME_CANDIDATES, ...(schedule.customSlots || []), ...(schedule.weekendSlots || [])]
-        : [...ALL_TIME_CANDIDATES, ...(schedule.customSlots || []), ...(schedule.weekdaySlots || []), ...(schedule.weekendSlots || [])];
+        : [...ALL_TIME_CANDIDATES, ...(schedule.customSlots || []), ...(schedule.weekdaySlots || []), ...(schedule.weekendSlots || []), ...dateActive];
     return Array.from(new Set(pool)).filter((t) => {
       if (scope === "weekday" && scopeRemoved.has(t)) return false;
       if (scope === "weekend" && scopeRemoved.has(t)) return false;
+      if (scope === "date" && scopeRemoved.has(t)) return false;
       if (!scope && baseRemoved.has(t)) return false;
-      if (scope === "date" && baseRemoved.has(t)) return false;
       return true;
     }).sort();
   }
@@ -4493,6 +4500,7 @@ textarea.input {
       resetBtn.addEventListener("click", () => {
         const s = getSchedule();
         delete s.dateSlotOverrides[state.adminSlotDate];
+        if (s.dateRemovedOverrides) delete s.dateRemovedOverrides[state.adminSlotDate];
         writeJson(KEY_SCHEDULE, s);
         renderAdminSchedule();
         showToast("해당 날짜 설정을 기본값으로 되돌렸어요.");
@@ -4534,6 +4542,10 @@ textarea.input {
         } else {
           const cur = getSlotsForDate(state.adminSlotDate, s);
           s.dateSlotOverrides[state.adminSlotDate] = cur.filter((x) => x !== t);
+          s.dateRemovedOverrides = s.dateRemovedOverrides && typeof s.dateRemovedOverrides === "object" ? s.dateRemovedOverrides : {};
+          const rList = Array.isArray(s.dateRemovedOverrides[state.adminSlotDate]) ? s.dateRemovedOverrides[state.adminSlotDate] : [];
+          if (!rList.includes(t)) rList.push(t);
+          s.dateRemovedOverrides[state.adminSlotDate] = rList;
           showToast(`${fmtDateKo(state.adminSlotDate)}에서 ${t} 삭제했어요.`);
         }
         writeJson(KEY_SCHEDULE, s);
@@ -4563,6 +4575,9 @@ textarea.input {
         const cur = getSlotsForDate(state.adminSlotDate, s);
         if (!cur.includes(val)) cur.push(val);
         s.dateSlotOverrides[state.adminSlotDate] = cur.sort();
+        if (s.dateRemovedOverrides && Array.isArray(s.dateRemovedOverrides[state.adminSlotDate])) {
+          s.dateRemovedOverrides[state.adminSlotDate] = s.dateRemovedOverrides[state.adminSlotDate].filter((x) => x !== val);
+        }
         showToast(`${fmtDateKo(state.adminSlotDate)}에 ${val} 추가했어요.`);
       }
       writeJson(KEY_SCHEDULE, s);
