@@ -670,6 +670,8 @@ textarea.input {
   border-color: var(--line);
   color: var(--ink-soft);
   text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--ink-soft);
   opacity: 0.55;
 }
 
@@ -2835,14 +2837,24 @@ textarea.input {
     const schedule = getSchedule();
     const shop = getShop();
     const extraSlotSet = new Set((schedule.extraSlots || []));
-    const slots = getSlotsForDate(state.selectedDate, schedule).filter((t) => !extraSlotSet.has(t));
+    const activeSlots = getSlotsForDate(state.selectedDate, schedule).filter((t) => !extraSlotSet.has(t));
+    const dObj = parseDateKey(state.selectedDate);
+    const isWknd = dObj.getDay() === 0 || dObj.getDay() === 6;
+    const basePool = (isWknd ? (schedule.weekendSlots || schedule.timeSlots || []) : (schedule.weekdaySlots || schedule.timeSlots || []))
+      .filter((t) => !isInLunchBreak(t, schedule) && !extraSlotSet.has(t));
+    const removedForDate = new Set((schedule.dateRemovedOverrides && schedule.dateRemovedOverrides[state.selectedDate]) || []);
+    const activeSet = new Set(activeSlots);
+    const slots = Array.from(new Set([...basePool, ...activeSlots]))
+      .filter((t) => !removedForDate.has(t))
+      .sort();
     hint.textContent = fmtDateKo(state.selectedDate);
     const html = slots.map((slot) => {
       const booked = isDateBookedSlot(state.selectedDate, slot, null);
       const past = isSlotPastCutoff(state.selectedDate, slot, schedule);
-      const disabled = booked || past;
+      const closedByOwner = !activeSet.has(slot);
+      const disabled = booked || past || closedByOwner;
       const selected = state.selectedTime === slot && !disabled;
-      return `<button type="button" class="time-btn ${selected ? "selected" : ""}" data-time="${slot}" ${disabled ? "disabled" : ""}>${slot}${past && !booked ? "" : ""}</button>`;
+      return `<button type="button" class="time-btn ${selected ? "selected" : ""}" data-time="${slot}" ${disabled ? "disabled" : ""}>${slot}</button>`;
     }).join("");
 
     const extraSlots = getExtraSlotsForDate(state.selectedDate, schedule);
