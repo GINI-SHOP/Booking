@@ -2202,7 +2202,14 @@ textarea.input {
         _sbOccupiedSlots = nextSlots;
         changed = true;
       }
-      if (changed && typeof rerender === "function") rerender();
+      if (changed) {
+        if (typeof renderPinnedBanner === "function") renderPinnedBanner();
+        if (typeof applyShopBrand === "function") applyShopBrand();
+        if (typeof renderCalendar === "function") renderCalendar();
+        if (typeof renderTimeSlots === "function") renderTimeSlots();
+        if (typeof renderMenus === "function") renderMenus();
+        if (typeof rerender === "function") rerender();
+      }
       return true;
     } catch (_) {
       return false;
@@ -2530,10 +2537,10 @@ textarea.input {
     const first = pinned[0];
     el.classList.remove("hidden");
     el.innerHTML = `
-      <button type="button" id="pinnedBannerBtn" style="width:100%;text-align:left;background:#FFF5F5;border:2px solid #E57373;border-radius:14px;padding:15px 16px;display:flex;align-items:center;gap:10px;color:#7F2F2F;box-shadow:0 2px 10px rgba(229,115,115,0.12);cursor:pointer;">
-        <span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#DC5F5F;color:#FFFFFF;font-size:12.5px;font-weight:800;flex-shrink:0;line-height:1;">공지</span>
-        <span style="flex:1;min-width:0;font-size:15.5px;font-weight:700;line-height:1.4;color:#7F2F2F;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(first.title || first.body)}</span>
-        <span style="font-size:18px;font-weight:700;color:#DC5F5F;flex-shrink:0;line-height:1;">›</span>
+      <button type="button" id="pinnedBannerBtn" style="width:100%;text-align:left;background:#FFF5F5;border:1.5px solid #E57373;border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:8px;color:#7F2F2F;cursor:pointer;">
+        <span style="display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#DC5F5F;color:#FFFFFF;font-size:11px;font-weight:700;flex-shrink:0;line-height:1.2;">공지</span>
+        <span style="flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.4;color:#7F2F2F;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(first.title || first.body)}</span>
+        <span style="font-size:15px;font-weight:700;color:#DC5F5F;flex-shrink:0;line-height:1;">›</span>
       </button>
     `;
     document.getElementById("pinnedBannerBtn").addEventListener("click", openNoticesModal);
