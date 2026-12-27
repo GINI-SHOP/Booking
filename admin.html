@@ -447,6 +447,23 @@ button:disabled {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--surface-elev) inset !important;
+  box-shadow: 0 0 0 1000px var(--surface-elev) inset !important;
+  -webkit-text-fill-color: var(--ink) !important;
+  caret-color: var(--ink);
+  transition: background-color 99999s ease-out 0s;
+}
+.input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--surface-elev) inset, 0 0 0 3px var(--accent-soft) !important;
+  box-shadow: 0 0 0 1000px var(--surface-elev) inset, 0 0 0 3px var(--accent-soft) !important;
+  -webkit-text-fill-color: var(--ink) !important;
+  caret-color: var(--ink);
+  transition: background-color 99999s ease-out 0s;
+}
+
 textarea.input {
   min-height: 82px;
   padding: 12px 14px;
