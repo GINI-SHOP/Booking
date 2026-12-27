@@ -665,7 +665,7 @@ textarea.input {
   transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
-.time-btn:not(:disabled):hover {
+.time-btn:not(:disabled):not(.selected):hover {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
@@ -674,12 +674,15 @@ textarea.input {
   transform: scale(0.96);
 }
 
-.time-btn.selected {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #FFFFFF;
-  font-weight: 600;
-  box-shadow: 0 6px 14px rgba(31, 28, 24, 0.18);
+.time-btn.selected,
+.time-btn.selected:hover,
+.time-btn.selected:active,
+.time-btn.selected:focus {
+  background: var(--accent, #526A99) !important;
+  border-color: var(--accent, #526A99) !important;
+  color: #FFFFFF !important;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(82, 106, 153, 0.25);
 }
 
 .time-btn:disabled {
