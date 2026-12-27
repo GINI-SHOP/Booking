@@ -78,6 +78,8 @@ begin
   if v_id is null or v_id = '' or v_name = '' or v_phone = '' or v_date is null or v_time is null then
     raise exception '필수 정보가 누락되었습니다.';
   end if;
+  -- 같은 날짜·시간에 동시 요청이 들어와도 먼저 도착한 1건만 통과하도록 트랜잭션 잠금
+  perform pg_advisory_xact_lock(hashtext('gini_slot_' || v_date || '_' || v_time));
   if exists (
     select 1 from public.gini_kv
     where key like 'gini_v1_res_%' and key <> 'gini_v1_res_index'

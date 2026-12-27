@@ -3373,8 +3373,34 @@ textarea.input {
         })
         .catch((err) => {
           if (btnEl) { btnEl.disabled = false; btnEl.textContent = "예약 신청 완료하기"; }
-          showToast(err.message && err.message.includes("slot") ? "이미 예약된 시간입니다. 다른 시간을 선택해 주세요." : "예약 저장 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
-          sbPullAll(sbRerenderCurrentView);
+          const msg = String((err && err.message) || "");
+          const isTaken = msg.includes("이미 예약") || msg.includes("마감") || msg.toLowerCase().includes("slot") || msg.toLowerCase().includes("taken");
+          if (isTaken) {
+            state.selectedTime = null;
+            state.extraSelectedTime = null;
+            sbPullAll(() => {
+              renderCalendar();
+              renderTimeSlots();
+            });
+            openModal(`
+              <h3 class="modal-title">이미 마감된 시간이에요</h3>
+              <p class="modal-sub">방금 다른 고객님이 먼저 예약을 완료하셨어요.<br>번거로우시겠지만 <strong>다른 시간을 다시 선택</strong>해 주세요.</p>
+              <div class="modal-actions">
+                <button type="button" class="primary-btn" id="slotTakenOkBtn" style="width:100%;">시간 다시 선택하기</button>
+              </div>
+            `);
+            document.getElementById("slotTakenOkBtn").addEventListener("click", () => {
+              closeModal();
+              switchView("booking");
+              renderCalendar();
+              renderTimeSlots();
+              const tWrap = document.getElementById("timeSlotWrap");
+              if (tWrap) tWrap.scrollIntoView({ behavior: "smooth", block: "center" });
+            });
+          } else {
+            showToast("예약 저장 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
+            sbPullAll(sbRerenderCurrentView);
+          }
         });
       return;
     });
