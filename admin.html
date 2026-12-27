@@ -4163,25 +4163,91 @@ textarea.input {
           else revByMethod.unset += b.balance;
         }
       });
-      const countByDate = {};
-      confirmedMonth.forEach((r) => { countByDate[r.date] = (countByDate[r.date] || 0) + 1; });
+      const byDate = {};
+      confirmedMonth.forEach((r) => {
+        if (!byDate[r.date]) byDate[r.date] = [];
+        byDate[r.date].push(r);
+      });
+      Object.keys(byDate).forEach((k) => {
+        byDate[k].sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+      });
+      const fmtCompactWon = (won) => {
+        const n = Number(won) || 0;
+        if (n <= 0) return "";
+        if (n >= 10000) {
+          const man = n / 10000;
+          return (Number.isInteger(man) ? String(man) : man.toFixed(1).replace(/\.0$/, "")) + "만";
+        }
+        return n.toLocaleString("ko-KR");
+      };
 
+      const todayKeyStr = toDateKey(new Date());
       const firstDow = new Date(y, m, 1).getDay();
       const daysInMonth = new Date(y, m + 1, 0).getDate();
       let cells = "";
-      for (let i = 0; i < firstDow; i++) cells += `<div class="cal-cell empty"></div>`;
+      for (let i = 0; i < firstDow; i++) cells += `<div class="pcal-cell empty"></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
+        const dow = (firstDow + d - 1) % 7;
+        const isWeekend = dow === 0 || dow === 6;
         const key = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const c = countByDate[key] || 0;
+        const items = byDate[key] || [];
+        const daySum = items.reduce((acc, r) => acc + sumReservationPrice(r), 0);
         const sel = state.adminConfSelectedDate === key;
-        cells += `<button type="button" class="cal-day ${sel ? "selected" : ""}" data-conf-day="${key}" style="position:relative;flex-direction:column;gap:1px;">
-          <span>${d}</span>
-          ${c > 0 ? `<span style="width:6px;height:6px;border-radius:50%;background:${sel ? "#fff" : "var(--accent)"};display:block;"></span>` : ""}
+        const isToday = key === todayKeyStr;
+        const shown = items.slice(0, 3);
+        const extraCount = items.length - shown.length;
+        const pillsHtml = shown.map((r) => {
+          const shortTime = String(r.time || "").replace(":00", "시");
+          const label = `${shortTime} ${r.name || ""}`.trim();
+          return `<span class="pcal-pill" style="background:#DBEAFE;color:#1E3A8A;">${escapeHtml(label)}</span>`;
+        }).join("") + (extraCount > 0 ? `<span class="pcal-pill" style="background:transparent;color:var(--ink-muted);font-weight:600;">+${extraCount}건</span>` : "");
+        const numStyle = sel
+          ? "background:var(--accent,#526A99);color:#FFFFFF;"
+          : (isToday ? "background:#EF4444;color:#FFFFFF;" : "");
+        cells += `<button type="button" class="pcal-cell" data-conf-day="${key}" style="border:none;border-bottom:1px solid var(--line);cursor:pointer;${sel ? "background:var(--accent-soft);border-radius:8px;" : ""}">
+          <div class="pcal-num-wrap"><span class="pcal-num ${isWeekend && !sel && !isToday ? "weekend" : ""}" style="${numStyle}">${d}</span></div>
+          ${pillsHtml}
+          ${daySum > 0 ? `<span style="margin-top:auto;padding-top:2px;font-size:9px;font-weight:700;color:var(--accent-dark);text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;">${fmtCompactWon(daySum)}</span>` : ""}
         </button>`;
       }
 
       const dayList = confirmedAll.filter((r) => r.date === state.adminConfSelectedDate).sort((a, b) => String(a.time).localeCompare(String(b.time)));
-      wrap.innerHTML = viewSwitchHtml + `
+      const dayRevenue = dayList.reduce((acc, r) => acc + sumReservationPrice(r), 0);
+      const dayRevByMethod = { bank: 0, card: 0, cash: 0, siru: 0, unset: 0 };
+      dayList.forEach((r) => {
+        const b = calcPayBreakdown(r);
+        if (!b.refunded && b.deposit > 0) dayRevByMethod.bank += b.deposit;
+        if (b.balance > 0) {
+          if (b.method && dayRevByMethod[b.method] !== undefined) dayRevByMethod[b.method] += b.balance;
+          else dayRevByMethod.unset += b.balance;
+        }
+      });
+      const todayList = confirmedAll.filter((r) => r.date === todayKeyStr).sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+      const todayRevenue = todayList.reduce((acc, r) => acc + sumReservationPrice(r), 0);
+      const todayCardHtml = `
+        <div class="card" style="margin-bottom:12px;border-color:var(--accent-line);">
+          <div class="card-head" style="margin-bottom:${todayList.length > 0 ? "10px" : "0"};align-items:flex-start;gap:8px;">
+            <div>
+              <h2 class="card-title">오늘 확정 예약 (${fmtDateKo(todayKeyStr)})</h2>
+              <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">당일 ${todayList.length}건</div>
+            </div>
+            <div style="text-align:right;font-variant-numeric:tabular-nums;">
+              <div style="font-size:11px;color:var(--ink-muted);font-weight:600;">오늘 매출</div>
+              <div style="font-size:16px;font-weight:800;color:var(--accent-dark);">${fmtWon(todayRevenue)}</div>
+            </div>
+          </div>
+          ${todayList.length === 0 ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">오늘 확정된 예약이 없어요.</p>` : `<div style="display:flex;flex-direction:column;gap:6px;">${todayList.map((r) => `
+            <button type="button" data-conf-day="${r.date}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:left;cursor:pointer;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13px;font-weight:700;color:var(--ink);">${escapeHtml(r.time)} · ${escapeHtml(r.name)}</div>
+                <div style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.menus.map((m) => m.name).join(", "))}</div>
+              </div>
+              <span style="font-size:12.5px;font-weight:700;color:var(--accent-dark);font-variant-numeric:tabular-nums;flex-shrink:0;">${fmtWon(sumReservationPrice(r))}</span>
+            </button>
+          `).join("")}</div>`}
+        </div>
+      `;
+      wrap.innerHTML = viewSwitchHtml + todayCardHtml + `
         <div class="card" style="margin-bottom:12px;background:var(--accent-soft);border-color:var(--accent-line);">
           <div style="font-size:12.5px;color:var(--ink-muted);font-weight:600;">${y}년 ${m + 1}월 확정 매출 (원장님 전용)</div>
           <div style="font-size:22px;font-weight:800;color:var(--accent-dark);margin-top:4px;font-variant-numeric:tabular-nums;">${fmtWon(monthRevenue)}</div>
@@ -4194,17 +4260,33 @@ textarea.input {
             ${revByMethod.unset > 0 ? `<div style="display:flex;justify-content:space-between;grid-column:span 2;"><span style="color:var(--ink-muted);">결제수단 미선택</span><strong>${fmtWon(revByMethod.unset)}</strong></div>` : ""}
           </div>
         </div>
-        <div class="card" style="margin-bottom:14px;">
-          <div class="cal-head" style="justify-content:center;gap:14px;">
-            <button type="button" class="cal-nav" data-conf-move="-1" aria-label="이전 달">‹</button>
-            <button type="button" id="confJumpMonthBtn" class="cal-title" style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;">${y}년 ${m + 1}월 ▾</button>
-            <button type="button" class="cal-nav" data-conf-move="1" aria-label="다음 달">›</button>
+        <div class="card" style="margin-bottom:14px;padding-left:6px;padding-right:6px;">
+          <div class="cal-head" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap;margin-bottom:14px;">
+            <button type="button" class="cal-nav" data-conf-move="-1" aria-label="이전 달" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;flex-shrink:0;margin:0;">‹</button>
+            <button type="button" id="confJumpMonthBtn" class="cal-title" style="display:inline-flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap;flex-shrink:0;margin:0;">${y}년 ${m + 1}월 ▾</button>
+            <button type="button" class="cal-nav" data-conf-move="1" aria-label="다음 달" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;flex-shrink:0;margin:0;">›</button>
           </div>
-          <div class="cal-weekdays">${WEEKDAY_KO.map((w) => `<span>${w}</span>`).join("")}</div>
-          <div class="cal-grid">${cells}</div>
+          <div class="cal-weekdays" style="padding:4px 0 6px;">${WEEKDAY_KO.map((w) => `<span>${w}</span>`).join("")}</div>
+          <div class="pcal-grid">${cells}</div>
         </div>
         <div class="card">
-          <div class="card-head"><h2 class="card-title">${state.adminConfSelectedDate ? fmtDateKo(state.adminConfSelectedDate) : ""} 확정 예약</h2></div>
+          <div class="card-head" style="align-items:flex-start;gap:8px;">
+            <div>
+              <h2 class="card-title">${state.adminConfSelectedDate ? fmtDateKo(state.adminConfSelectedDate) : ""} 확정 예약</h2>
+              <div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;">확정 ${dayList.length}건</div>
+            </div>
+            <div style="text-align:right;font-variant-numeric:tabular-nums;">
+              <div style="font-size:11px;color:var(--ink-muted);font-weight:600;">하루 매출</div>
+              <div style="font-size:17px;font-weight:800;color:var(--accent-dark);">${fmtWon(dayRevenue)}</div>
+            </div>
+          </div>
+          ${dayList.length > 0 ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin-bottom:12px;padding:9px 11px;border-radius:10px;background:var(--bg);font-size:12px;font-variant-numeric:tabular-nums;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">계좌이체</span><strong>${fmtWon(dayRevByMethod.bank)}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">카드</span><strong>${fmtWon(dayRevByMethod.card)}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">현금</span><strong>${fmtWon(dayRevByMethod.cash)}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">시루</span><strong>${fmtWon(dayRevByMethod.siru)}</strong></div>
+            ${dayRevByMethod.unset > 0 ? `<div style="display:flex;justify-content:space-between;grid-column:span 2;"><span style="color:var(--ink-muted);">결제수단 미선택</span><strong>${fmtWon(dayRevByMethod.unset)}</strong></div>` : ""}
+          </div>` : ""}
           ${dayList.length === 0 ? `<p style="margin:0;font-size:13.5px;color:var(--ink-muted);">확정된 예약이 없어요.</p>` : `<div class="res-list">` + dayList.map((r) => `
             <div class="res-card" style="padding:12px;">
               <div class="res-head" style="margin-bottom:6px;">
