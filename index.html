@@ -525,7 +525,7 @@ textarea.input {
 .cal-day.sun:not(:disabled):not(.selected) { color: var(--sunday); }
 .cal-day.sat:not(:disabled):not(.selected) { color: var(--saturday); }
 
-.cal-day:not(:disabled):hover {
+.cal-day:not(:disabled):not(.selected):hover {
   background: var(--accent-soft);
   border-color: var(--accent-line);
 }
@@ -545,13 +545,17 @@ textarea.input {
 }
 
 .cal-day.selected,
+.cal-day.selected:hover,
+.cal-day.selected:active,
+.cal-day.selected:focus,
 .cal-day.selected:disabled {
-  background: var(--accent-dark);
-  color: #FFFFFF;
-  font-weight: 700;
-  opacity: 1;
-  text-decoration: none;
-  box-shadow: 0 6px 14px rgba(82, 106, 153, 0.34);
+  background: var(--accent, #526A99) !important;
+  color: #FFFFFF !important;
+  border-color: var(--accent, #526A99) !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+  text-decoration: none !important;
+  box-shadow: 0 6px 14px rgba(82, 106, 153, 0.36) !important;
 }
 
 .cal-day.other-month {
