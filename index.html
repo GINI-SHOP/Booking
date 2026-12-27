@@ -3136,13 +3136,13 @@ textarea.input {
     const phone = formatPhone(document.getElementById("custPhone").value);
     const digits = phoneDigits(phone);
 
-    if (!name) {
-      showToast("예약자 성함을 입력해 주세요.");
+    if (!/^[가-힣a-zA-Z\s]{2,20}$/.test(name)) {
+      showToast("예약자 성함을 정확히 입력해 주세요. (한글·영문 2자 이상)");
       document.getElementById("custName").focus();
       return;
     }
-    if (digits.length < 10) {
-      showToast("휴대폰 번호를 정확히 입력해 주세요.");
+    if (!/^010\d{8}$/.test(digits)) {
+      showToast("휴대폰 번호 11자리(010-0000-0000)를 정확히 입력해 주세요.");
       document.getElementById("custPhone").focus();
       return;
     }
