@@ -2264,18 +2264,25 @@ textarea.input {
         : scope === "date"
           ? new Set((schedule.dateRemovedOverrides && schedule.dateRemovedOverrides[state.adminSlotDate]) || [])
           : new Set();
-    const dateActive = scope === "date" && schedule.dateSlotOverrides && Array.isArray(schedule.dateSlotOverrides[state.adminSlotDate])
-      ? schedule.dateSlotOverrides[state.adminSlotDate]
-      : [];
+    if (scope === "date") {
+      const dow = state.adminSlotDate ? parseDateKey(state.adminSlotDate).getDay() : todayLocal().getDay();
+      const isWknd = dow === 0 || dow === 6;
+      const baseForDate = isWknd ? (schedule.weekendSlots || schedule.timeSlots || []) : (schedule.weekdaySlots || schedule.timeSlots || []);
+      const dateActive = (schedule.dateSlotOverrides && Array.isArray(schedule.dateSlotOverrides[state.adminSlotDate]))
+        ? schedule.dateSlotOverrides[state.adminSlotDate]
+        : [];
+      return Array.from(new Set([...baseForDate, ...dateActive]))
+        .filter((t) => !scopeRemoved.has(t))
+        .sort();
+    }
     const pool = scope === "weekday"
       ? [...ALL_TIME_CANDIDATES, ...(schedule.customSlots || []), ...(schedule.weekdaySlots || [])]
       : scope === "weekend"
         ? [...ALL_TIME_CANDIDATES, ...(schedule.customSlots || []), ...(schedule.weekendSlots || [])]
-        : [...ALL_TIME_CANDIDATES, ...(schedule.customSlots || []), ...(schedule.weekdaySlots || []), ...(schedule.weekendSlots || []), ...dateActive];
+        : [...ALL_TIME_CANDIDATES, ...(schedule.customSlots || []), ...(schedule.weekdaySlots || []), ...(schedule.weekendSlots || [])];
     return Array.from(new Set(pool)).filter((t) => {
       if (scope === "weekday" && scopeRemoved.has(t)) return false;
       if (scope === "weekend" && scopeRemoved.has(t)) return false;
-      if (scope === "date" && scopeRemoved.has(t)) return false;
       if (!scope && baseRemoved.has(t)) return false;
       return true;
     }).sort();
