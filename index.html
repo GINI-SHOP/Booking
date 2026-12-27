@@ -1939,6 +1939,79 @@ textarea.input {
 (function () {
   "use strict";
 
+  // === Supabase Cloud Sync (GINI SHOP real-time public booking DB) ===
+  const SB_URL = "https://gnakrxnxbaswowyzklax.supabase.co";
+  const SB_KEY = "sb_publishable_EkOG7rremHnsnprFxVYoSw_RRBzEzjE";
+  const SB_TABLE = "gini_kv";
+  const SB_HEADERS = {
+    "apikey": SB_KEY,
+    "Authorization": "Bearer " + SB_KEY,
+    "Content-Type": "application/json"
+  };
+  let _sbApplyingRemote = false;
+  const _origSetItem = Storage.prototype.setItem;
+  const _origRemoveItem = Storage.prototype.removeItem;
+
+  function sbShouldSync(key) {
+    return typeof key === "string" && key.startsWith("gini_v1_") && key !== "gini_v1_cal_pick";
+  }
+
+  function sbUpsert(key, value) {
+    if (!sbShouldSync(key) || _sbApplyingRemote) return;
+    fetch(`${SB_URL}/rest/v1/${SB_TABLE}`, {
+      method: "POST",
+      headers: { ...SB_HEADERS, "Prefer": "resolution=merge-duplicates" },
+      body: JSON.stringify({ key: key, value: String(value), updated_at: new Date().toISOString() })
+    }).catch(() => {});
+  }
+
+  function sbDelete(key) {
+    if (!sbShouldSync(key) || _sbApplyingRemote) return;
+    fetch(`${SB_URL}/rest/v1/${SB_TABLE}?key=eq.${encodeURIComponent(key)}`, {
+      method: "DELETE",
+      headers: SB_HEADERS
+    }).catch(() => {});
+  }
+
+  Storage.prototype.setItem = function (k, v) {
+    _origSetItem.call(this, k, v);
+    if (this === window.localStorage) sbUpsert(k, v);
+  };
+  Storage.prototype.removeItem = function (k) {
+    _origRemoveItem.call(this, k);
+    if (this === window.localStorage) sbDelete(k);
+  };
+
+  async function sbPullAll(rerender) {
+    try {
+      const res = await fetch(`${SB_URL}/rest/v1/${SB_TABLE}?select=key,value`, {
+        method: "GET",
+        headers: SB_HEADERS
+      });
+      if (!res.ok) return false;
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return false;
+      let changed = false;
+      _sbApplyingRemote = true;
+      try {
+        for (const row of rows) {
+          if (!row || !sbShouldSync(row.key)) continue;
+          const cur = window.localStorage.getItem(row.key);
+          if (cur !== row.value) {
+            _origSetItem.call(window.localStorage, row.key, row.value);
+            changed = true;
+          }
+        }
+      } finally {
+        _sbApplyingRemote = false;
+      }
+      if (changed && typeof rerender === "function") rerender();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   const STORAGE_PREFIX = "gini_v1_";
   const KEY_SHOP = STORAGE_PREFIX + "shop";
   const KEY_SCHEDULE = STORAGE_PREFIX + "schedule";
@@ -4735,6 +4808,33 @@ textarea.input {
       el.textContent = target ? `${fmtCountdown(target)} 남음` : "";
     });
   }, 1000);
+
+  // Hide Pickle-only prompt button on standalone public website
+  const _webCalSyncBar = document.getElementById("adminCalSyncBar");
+  if (_webCalSyncBar && !navigator.userAgent.includes("Pickle")) {
+    _webCalSyncBar.style.display = "none";
+  }
+
+  function sbRerenderCurrentView() {
+    applyThemeAccent();
+    renderShopHero();
+    renderNoticeBanner();
+    renderCalendar();
+    renderMenus();
+    if (state.selectedDate) renderTimeSlots();
+    if (state.view === "lookup") renderLookupResults();
+    if (state.view === "admin") {
+      if (state.adminTab === "reservations") renderAdminReservations();
+      else if (state.adminTab === "schedule") renderAdminSchedule();
+      else if (state.adminTab === "menus") renderAdminMenus();
+      else if (state.adminTab === "notices") renderAdminNotices();
+      else if (state.adminTab === "settings") renderAdminSettings();
+    }
+  }
+
+  // Initial pull + gentle 12-second cloud sync loop
+  sbPullAll(sbRerenderCurrentView);
+  setInterval(() => sbPullAll(sbRerenderCurrentView), 12000);
 
   // Boot
   sweepExpiredReservations();
