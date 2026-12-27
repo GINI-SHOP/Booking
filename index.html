@@ -4261,10 +4261,6 @@ textarea.input {
               <h2 class="card-title">오늘 확정 예약 (${fmtDateKo(todayKeyStr)})</h2>
               <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">당일 ${todayList.length}건</div>
             </div>
-            <div style="text-align:right;font-variant-numeric:tabular-nums;">
-              <div style="font-size:11px;color:var(--ink-muted);font-weight:600;">오늘 매출</div>
-              <div style="font-size:16px;font-weight:800;color:var(--accent-dark);">${fmtWon(todayRevenue)}</div>
-            </div>
           </div>
           ${todayList.length === 0 ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">오늘 확정된 예약이 없어요.</p>` : `<div style="display:flex;flex-direction:column;gap:6px;">${todayList.map((r) => `
             <button type="button" data-conf-day="${r.date}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:left;cursor:pointer;">
@@ -4278,6 +4274,15 @@ textarea.input {
         </div>
       `;
       wrap.innerHTML = viewSwitchHtml + todayCardHtml + `
+        <div class="card" style="margin-bottom:14px;padding-left:6px;padding-right:6px;">
+          <div class="cal-head" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap;margin-bottom:14px;">
+            <button type="button" class="cal-nav" data-conf-move="-1" aria-label="이전 달" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;flex-shrink:0;margin:0;">‹</button>
+            <button type="button" id="confJumpMonthBtn" class="cal-title" style="display:inline-flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap;flex-shrink:0;margin:0;">${y}년 ${m + 1}월 ▾</button>
+            <button type="button" class="cal-nav" data-conf-move="1" aria-label="다음 달" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;flex-shrink:0;margin:0;">›</button>
+          </div>
+          <div class="cal-weekdays" style="padding:4px 0 6px;">${WEEKDAY_KO.map((w) => `<span>${w}</span>`).join("")}</div>
+          <div class="pcal-grid">${cells}</div>
+        </div>
         <div class="card" style="margin-bottom:12px;background:var(--accent-soft);border-color:var(--accent-line);">
           <div style="font-size:12.5px;color:var(--ink-muted);font-weight:600;">${y}년 ${m + 1}월 확정 매출 (원장님 전용)</div>
           <div style="font-size:22px;font-weight:800;color:var(--accent-dark);margin-top:4px;font-variant-numeric:tabular-nums;">${fmtWon(monthRevenue)}</div>
@@ -4289,15 +4294,6 @@ textarea.input {
             <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">시루</span><strong>${fmtWon(revByMethod.siru)}</strong></div>
             ${revByMethod.unset > 0 ? `<div style="display:flex;justify-content:space-between;grid-column:span 2;"><span style="color:var(--ink-muted);">결제수단 미선택</span><strong>${fmtWon(revByMethod.unset)}</strong></div>` : ""}
           </div>
-        </div>
-        <div class="card" style="margin-bottom:14px;padding-left:6px;padding-right:6px;">
-          <div class="cal-head" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap;margin-bottom:14px;">
-            <button type="button" class="cal-nav" data-conf-move="-1" aria-label="이전 달" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;flex-shrink:0;margin:0;">‹</button>
-            <button type="button" id="confJumpMonthBtn" class="cal-title" style="display:inline-flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap;flex-shrink:0;margin:0;">${y}년 ${m + 1}월 ▾</button>
-            <button type="button" class="cal-nav" data-conf-move="1" aria-label="다음 달" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;flex-shrink:0;margin:0;">›</button>
-          </div>
-          <div class="cal-weekdays" style="padding:4px 0 6px;">${WEEKDAY_KO.map((w) => `<span>${w}</span>`).join("")}</div>
-          <div class="pcal-grid">${cells}</div>
         </div>
       `;
 
