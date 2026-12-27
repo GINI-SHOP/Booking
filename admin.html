@@ -1712,6 +1712,71 @@ textarea.input {
   display: none !important;
 }
 
+.flow-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.flow-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.flow-step-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--bg-soft, var(--bg));
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+.flow-step.active {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+.flow-step.active .flow-step-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+.flow-step.done {
+  color: var(--ink-muted);
+}
+.flow-step.done .flow-step-dot {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+.flow-arrow {
+  color: var(--line);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.next-step-hint {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
 .footer-note {
   margin-top: 22px;
   text-align: center;
@@ -1774,6 +1839,14 @@ textarea.input {
     </div>
 
     <div id="pinnedNoticeBanner" class="hidden" style="margin-bottom:14px;"></div>
+
+    <div class="flow-steps" aria-label="예약 진행 단계">
+      <div class="flow-step active"><span class="flow-step-dot">1</span><span>정보 입력</span></div>
+      <span class="flow-arrow">›</span>
+      <div class="flow-step"><span class="flow-step-dot">2</span><span>안내 확인·동의</span></div>
+      <span class="flow-arrow">›</span>
+      <div class="flow-step"><span class="flow-step-dot">3</span><span>신청 완료</span></div>
+    </div>
 
     <div class="booking-grid">
       <!-- Step 1: Info -->
@@ -1841,7 +1914,8 @@ textarea.input {
     </div>
 
     <div style="margin-top:16px;">
-      <button type="button" class="primary-btn full" id="submitBookingBtn" style="width:100%;">예약 신청하기</button>
+      <button type="button" class="primary-btn full" id="submitBookingBtn" style="width:100%;">다음 · 안내 확인하기 →</button>
+      <p class="next-step-hint">다음 단계에서 예약금 입금·주의사항을 확인하면 신청이 완료돼요.</p>
     </div>
 
     <p class="footer-note">
@@ -1857,11 +1931,25 @@ textarea.input {
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       예약 정보 수정하기
     </button>
+    <div class="flow-steps" aria-label="예약 진행 단계">
+      <div class="flow-step done"><span class="flow-step-dot">✓</span><span>정보 입력</span></div>
+      <span class="flow-arrow">›</span>
+      <div class="flow-step active"><span class="flow-step-dot">2</span><span>안내 확인·동의</span></div>
+      <span class="flow-arrow">›</span>
+      <div class="flow-step"><span class="flow-step-dot">3</span><span>신청 완료</span></div>
+    </div>
     <div id="reviewContent"></div>
   </section>
 
   <!-- VIEW 2: COMPLETE -->
   <section id="viewComplete" class="hidden">
+    <div class="flow-steps" aria-label="예약 진행 단계">
+      <div class="flow-step done"><span class="flow-step-dot">✓</span><span>정보 입력</span></div>
+      <span class="flow-arrow">›</span>
+      <div class="flow-step done"><span class="flow-step-dot">✓</span><span>안내 확인·동의</span></div>
+      <span class="flow-arrow">›</span>
+      <div class="flow-step active"><span class="flow-step-dot">3</span><span>신청 완료</span></div>
+    </div>
     <div id="completeContent"></div>
   </section>
 
