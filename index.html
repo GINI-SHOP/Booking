@@ -2536,7 +2536,13 @@ textarea.input {
     const today = todayLocal();
     if (d < today) return true;
     const maxDays = Math.max(1, Number(schedule.bookingWindowDays) || 14);
-    const maxDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + maxDays - 1);
+    const weeksAhead = Math.max(1, Math.round(maxDays / 7));
+    const dow = today.getDay(); // 0=Sun, 1=Mon..6=Sat
+    const daysToThisSunday = dow === 0 ? 0 : 7 - dow;
+    // Weekly-block release: on Sunday (end of this week), next-next week opens (full weeksAhead weeks).
+    // On Mon-Sat, keep fixed to this Sunday + (weeksAhead - 1) full weeks.
+    const extraWeeks = dow === 0 ? weeksAhead : Math.max(1, weeksAhead - 1);
+    const maxDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + daysToThisSunday + (extraWeeks * 7));
     if (d > maxDate) return true;
     const key = fmtDateKey(d);
     if (schedule.closedWeekdays.includes(d.getDay())) return true;
@@ -4454,7 +4460,7 @@ textarea.input {
           </div>
         </div>
         <div class="field" style="margin:10px 0 0;">
-          <label class="field-label">예약 오픈 기간 (일 · 기본 14일 = 2주)</label>
+          <label class="field-label">예약 오픈 기간 (주 단위 · 일요일마다 새 1주 오픈, 기본 14일 = 2주)</label>
           <input class="input" type="number" min="1" max="180" id="setBookingWindowDays" value="${schedule.bookingWindowDays}">
         </div>
 
