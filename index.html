@@ -4211,7 +4211,7 @@ textarea.input {
         return n.toLocaleString("ko-KR");
       };
 
-      const todayKeyStr = toDateKey(new Date());
+      const todayKeyStr = fmtDateKey(new Date());
       const firstDow = new Date(y, m, 1).getDay();
       const daysInMonth = new Date(y, m + 1, 0).getDate();
       let cells = "";
