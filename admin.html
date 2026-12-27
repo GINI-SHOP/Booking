@@ -2752,6 +2752,7 @@ textarea.input {
     pendingDraft: null,
     consentPolicy: false,
     consentDeposit: false,
+    depositMethod: "bank",
     policyAnswer: "",
     depositAnswer: "",
     customerNote: "",
@@ -3268,11 +3269,26 @@ textarea.input {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>
             예약금 입금 안내
           </h2>
-          <ul class="policy-bullets">
-            <li>• 예약금 : <strong>${escapeHtml(r.depositText)}</strong></li>
-            <li>• ${escapeHtml(bankName)} <span style="font-variant-numeric:tabular-nums;font-weight:600;user-select:all;-webkit-user-select:all;">${escapeHtml(acctText)}</span></li>
-            <li>• 예금주: ${escapeHtml(ownerName)}</li>
-          </ul>
+          <div class="sub-tab-row" style="margin:10px 0 12px;">
+            <button type="button" class="sub-tab-btn ${(state.depositMethod || "bank") === "bank" ? "active" : ""}" data-dep-method="bank">계좌이체</button>
+            <button type="button" class="sub-tab-btn ${state.depositMethod === "siru" ? "active" : ""}" data-dep-method="siru">시루결제</button>
+          </div>
+          ${state.depositMethod === "siru" ? `
+            <ul class="policy-bullets">
+              <li>• 예약금 : <strong>${escapeHtml(r.depositText)}</strong></li>
+              <li>• 결제 방식 : <strong style="color:var(--accent-dark);">시루결제 (QR)</strong></li>
+            </ul>
+            <div style="margin-top:12px;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);text-align:center;">
+              <img src="siru-qr.jpg" alt="GINI SHOP 시루결제 QR" style="width:100%;max-width:250px;border-radius:12px;display:block;margin:0 auto;">
+              <p style="margin:10px 0 0;font-size:13px;font-weight:600;color:var(--accent-dark);">결제 후에 화면 캡처해서 보내주세요.</p>
+            </div>
+          ` : `
+            <ul class="policy-bullets">
+              <li>• 예약금 : <strong>${escapeHtml(r.depositText)}</strong></li>
+              <li>• ${escapeHtml(bankName)} <span style="font-variant-numeric:tabular-nums;font-weight:600;user-select:all;-webkit-user-select:all;">${escapeHtml(acctText)}</span></li>
+              <li>• 예금주: ${escapeHtml(ownerName)}</li>
+            </ul>
+          `}
           ${shop.depositNote ? `<p class="policy-note" style="white-space:pre-line;">${escapeHtml(shop.depositNote)}</p>` : ""}
         </div>
 
@@ -3329,6 +3345,13 @@ textarea.input {
       </div>
     `;
 
+    document.querySelectorAll("[data-dep-method]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.depositMethod = btn.getAttribute("data-dep-method") === "siru" ? "siru" : "bank";
+        renderReview();
+      });
+    });
+
     document.getElementById("consentPolicyBtn").addEventListener("click", () => {
       state.consentPolicy = !state.consentPolicy;
       syncReviewConsents();
@@ -3352,6 +3375,7 @@ textarea.input {
         return;
       }
       r.policyRead = true;
+      r.depositMethod = state.depositMethod === "siru" ? "siru" : "bank";
       r.policyAnswer = state.policyAnswer.trim();
       r.depositAnswer = state.depositAnswer.trim();
       r.customerNote = state.customerNote.trim();
@@ -3474,10 +3498,18 @@ textarea.input {
           </div>
         </div>
 
-        <div class="deposit-bank-card">
-          <h2 class="deposit-bank-title">예약금 입금 계좌</h2>
-          <p class="deposit-bank-text">${escapeHtml(shop.depositBank || "카카오뱅크")} <span style="user-select:all;-webkit-user-select:all;">${escapeHtml(shop.depositAccount || "3333-16-4951663")}</span> (예금주: ${escapeHtml(shop.depositOwner || "송의진")})</p>
-        </div>
+        ${r.depositMethod === "siru" ? `
+          <div class="deposit-bank-card" style="background:#F5F3FF;border-color:#DDD6FE;text-align:center;">
+            <h2 class="deposit-bank-title" style="color:#5B21B6;">예약금 결제 · 시루결제 (QR)</h2>
+            <img src="siru-qr.jpg" alt="GINI SHOP 시루결제 QR" style="width:100%;max-width:220px;border-radius:12px;display:block;margin:10px auto 0;">
+            <p class="deposit-bank-text" style="color:#5B21B6;font-weight:600;margin-top:8px;">결제 후에 화면 캡처해서 보내주세요.</p>
+          </div>
+        ` : `
+          <div class="deposit-bank-card">
+            <h2 class="deposit-bank-title">예약금 입금 계좌</h2>
+            <p class="deposit-bank-text">${escapeHtml(shop.depositBank || "카카오뱅크")} <span style="user-select:all;-webkit-user-select:all;">${escapeHtml(shop.depositAccount || "3333-16-4951663")}</span> (예금주: ${escapeHtml(shop.depositOwner || "송의진")})</p>
+          </div>
+        `}
 
         <button type="button" class="home-outline-btn" id="completeHomeBtn" style="margin-top:4px;">처음으로 돌아가기</button>
       </div>
@@ -3727,12 +3759,18 @@ textarea.input {
           <div class="receipt-row"><span class="receipt-key">날짜</span><span class="receipt-val">${fmtDateKo(r.date)}</span></div>
           <div class="receipt-row"><span class="receipt-key">시간</span><span class="receipt-val">${escapeHtml(r.time)}</span></div>
           <div class="receipt-row"><span class="receipt-key">시술</span><span class="receipt-val">${escapeHtml(r.menus.map((m) => m.name).join(", "))}</span></div>
+          ${r.depositMethod === "siru" ? `<div class="receipt-row"><span class="receipt-key">예약금</span><span class="receipt-val"><span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:12px;font-weight:700;">시루결제</span></span></div>` : ""}
         </div>
-        ${showBank ? `
+        ${showBank ? (r.depositMethod === "siru" ? `
+          <div style="margin-top:16px;padding:13px 15px;border-radius:12px;background:#F5F3FF;border:1px solid #DDD6FE;text-align:center;">
+            <div style="font-size:13px;font-weight:700;color:#5B21B6;margin-bottom:8px;">예약금 결제 · 시루결제 (QR)</div>
+            <img src="siru-qr.jpg" alt="GINI SHOP 시루결제 QR" style="width:100%;max-width:210px;border-radius:10px;display:block;margin:0 auto;">
+            <div style="font-size:12.5px;font-weight:600;color:#5B21B6;margin-top:8px;">결제 후에 화면 캡처해서 보내주세요.</div>
+          </div>` : `
           <div style="margin-top:16px;padding:13px 15px;border-radius:12px;background:#FFF7ED;border:1px solid #FFEDD5;">
             <div style="font-size:13px;font-weight:700;color:#9A3412;margin-bottom:4px;">예약금 입금 계좌</div>
             <div style="font-size:13.5px;font-weight:500;color:#7C2D12;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all;">${escapeHtml(shop.depositBank || "카카오뱅크")} ${escapeHtml(shop.depositAccount || "3333-16-4951663")} (예금주: ${escapeHtml(shop.depositOwner || "송의진")})</div>
-          </div>` : ""}
+          </div>`) : ""}
         ${pastCutoff ? `
           <div style="margin-top:14px;display:flex;align-items:flex-start;gap:8px;padding:11px 13px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:13px;color:var(--ink-muted);line-height:1.5;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -4239,7 +4277,7 @@ textarea.input {
           ${todayList.length === 0 ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">오늘 확정된 예약이 없어요.</p>` : `<div style="display:flex;flex-direction:column;gap:6px;">${todayList.map((r) => `
             <button type="button" data-conf-day="${r.date}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:left;cursor:pointer;">
               <div style="min-width:0;flex:1;">
-                <div style="font-size:13px;font-weight:700;color:var(--ink);">${escapeHtml(r.time)} · ${escapeHtml(r.name)}</div>
+                <div style="font-size:13px;font-weight:700;color:var(--ink);">${escapeHtml(r.time)} · ${escapeHtml(r.name)}${r.depositMethod === "siru" ? ` <span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:10.5px;font-weight:700;vertical-align:middle;">시루</span>` : ""}</div>
                 <div style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.menus.map((m) => m.name).join(", "))}</div>
               </div>
               <span style="font-size:12.5px;font-weight:700;color:var(--accent-dark);font-variant-numeric:tabular-nums;flex-shrink:0;">${fmtWon(sumReservationPrice(r))}</span>
@@ -4290,7 +4328,7 @@ textarea.input {
           ${dayList.length === 0 ? `<p style="margin:0;font-size:13.5px;color:var(--ink-muted);">확정된 예약이 없어요.</p>` : `<div class="res-list">` + dayList.map((r) => `
             <div class="res-card" style="padding:12px;">
               <div class="res-head" style="margin-bottom:6px;">
-                <span class="res-id">${escapeHtml(r.time)} · ${escapeHtml(r.name)} (${escapeHtml(r.phone)})</span>
+                <span class="res-id">${escapeHtml(r.time)} · ${escapeHtml(r.name)} (${escapeHtml(r.phone)})${r.depositMethod === "siru" ? ` <span style="display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:11px;font-weight:700;vertical-align:middle;">예약금 시루</span>` : ""}</span>
                 <span class="status-badge status-confirmed">예약 확정</span>
               </div>
               <div style="font-size:13px;color:var(--ink-muted);">${escapeHtml(r.menus.map((m) => m.name).join(", "))} · ${escapeHtml(r.totalText)}</div>
@@ -4407,6 +4445,7 @@ textarea.input {
             <div class="receipt-row"><span class="receipt-key">일시</span><span class="receipt-val">${fmtDateKo(r.date)} · ${escapeHtml(r.time)}</span></div>
             <div class="receipt-row"><span class="receipt-key">시술</span><span class="receipt-val">${escapeHtml(r.menus.map((m) => m.name).join(", "))}</span></div>
             <div class="receipt-row"><span class="receipt-key">금액</span><span class="receipt-val">${escapeHtml(r.totalText)}</span></div>
+            ${r.depositMethod === "siru" ? `<div class="receipt-row"><span class="receipt-key">예약금</span><span class="receipt-val"><span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:12px;font-weight:700;">시루결제</span></span></div>` : ""}
             ${r.policyAnswer ? `<div class="receipt-row"><span class="receipt-key">안내 답변</span><span class="receipt-val">${escapeHtml(r.policyAnswer)}</span></div>` : ""}
             ${r.depositAnswer ? `<div class="receipt-row"><span class="receipt-key">입금 답변</span><span class="receipt-val">${escapeHtml(r.depositAnswer)}</span></div>` : ""}
             ${r.customerNote ? `<div class="receipt-row"><span class="receipt-key">메모</span><span class="receipt-val">${escapeHtml(r.customerNote)}</span></div>` : ""}
