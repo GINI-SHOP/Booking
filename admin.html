@@ -3676,7 +3676,7 @@ textarea.input {
       `${dt.getFullYear()}${pad2(dt.getMonth() + 1)}${pad2(dt.getDate())}T${pad2(dt.getHours())}${pad2(dt.getMinutes())}00`;
     const title = formatGiniCalTitle(r);
     const menuNames = (r.menus || []).map((x) => x.name).join(", ");
-    const desc = `지니샵 예약번호 ${r.id} | 연락처: ${r.phone} | 시술: ${menuNames} | 금액: ${r.totalText}`;
+    const desc = `지니샵 예약번호 ${r.id} | 시술: ${menuNames} | 금액: ${r.totalText}`;
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
@@ -5546,7 +5546,7 @@ textarea.input {
   if (_admTopNav) _admTopNav.style.display = "none";
 
   // Auto-update detector for iOS Safari / Home Screen cache
-  const APP_VERSION = "20261227-1459";
+  const APP_VERSION = "20261227-1508";
   let _updateBannerShown = false;
   function showUpdateBanner(newVer) {
     if (_updateBannerShown) return;
