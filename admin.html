@@ -4307,25 +4307,40 @@ textarea.input {
           <div class="cal-weekdays" style="padding:4px 0 6px;">${WEEKDAY_KO.map((w) => `<span>${w}</span>`).join("")}</div>
           <div class="pcal-grid">${cells}</div>
         </div>
-        <div class="card">
-          <div class="card-head" style="align-items:flex-start;gap:8px;">
+      `;
+
+      const openConfDayModal = (dateKey) => {
+        const items = confirmedAll.filter((r) => r.date === dateKey).sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+        const dRev = items.reduce((acc, r) => acc + sumReservationPrice(r), 0);
+        const dByM = { bank: 0, card: 0, cash: 0, siru: 0, unset: 0 };
+        items.forEach((r) => {
+          const b = calcPayBreakdown(r);
+          if (!b.refunded && b.deposit > 0) dByM.bank += b.deposit;
+          if (b.balance > 0) {
+            if (b.method && dByM[b.method] !== undefined) dByM[b.method] += b.balance;
+            else dByM.unset += b.balance;
+          }
+        });
+        openModal(`
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px;">
             <div>
-              <h2 class="card-title">${state.adminConfSelectedDate ? fmtDateKo(state.adminConfSelectedDate) : ""} 확정 예약</h2>
-              <div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;">확정 ${dayList.length}건</div>
+              <h3 class="modal-title" style="margin:0;">${fmtDateKo(dateKey)} 확정 예약</h3>
+              <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">확정 ${items.length}건</div>
             </div>
             <div style="text-align:right;font-variant-numeric:tabular-nums;">
               <div style="font-size:11px;color:var(--ink-muted);font-weight:600;">하루 매출</div>
-              <div style="font-size:17px;font-weight:800;color:var(--accent-dark);">${fmtWon(dayRevenue)}</div>
+              <div style="font-size:16px;font-weight:800;color:var(--accent-dark);">${fmtWon(dRev)}</div>
             </div>
           </div>
-          ${dayList.length > 0 ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin-bottom:12px;padding:9px 11px;border-radius:10px;background:var(--bg);font-size:12px;font-variant-numeric:tabular-nums;">
-            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">계좌이체</span><strong>${fmtWon(dayRevByMethod.bank)}</strong></div>
-            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">카드</span><strong>${fmtWon(dayRevByMethod.card)}</strong></div>
-            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">현금</span><strong>${fmtWon(dayRevByMethod.cash)}</strong></div>
-            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">시루</span><strong>${fmtWon(dayRevByMethod.siru)}</strong></div>
-            ${dayRevByMethod.unset > 0 ? `<div style="display:flex;justify-content:space-between;grid-column:span 2;"><span style="color:var(--ink-muted);">결제수단 미선택</span><strong>${fmtWon(dayRevByMethod.unset)}</strong></div>` : ""}
+          ${items.length > 0 ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin-bottom:12px;padding:9px 11px;border-radius:10px;background:var(--bg);font-size:12px;font-variant-numeric:tabular-nums;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">계좌이체</span><strong>${fmtWon(dByM.bank)}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">카드</span><strong>${fmtWon(dByM.card)}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">현금</span><strong>${fmtWon(dByM.cash)}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">시루</span><strong>${fmtWon(dByM.siru)}</strong></div>
+            ${dByM.unset > 0 ? `<div style="display:flex;justify-content:space-between;grid-column:span 2;"><span style="color:var(--ink-muted);">결제수단 미선택</span><strong>${fmtWon(dByM.unset)}</strong></div>` : ""}
           </div>` : ""}
-          ${dayList.length === 0 ? `<p style="margin:0;font-size:13.5px;color:var(--ink-muted);">확정된 예약이 없어요.</p>` : `<div class="res-list">` + dayList.map((r) => `
+          <div style="max-height:55vh;overflow-y:auto;">
+          ${items.length === 0 ? `<p style="margin:0;font-size:13.5px;color:var(--ink-muted);">확정된 예약이 없어요.</p>` : `<div class="res-list">` + items.map((r) => `
             <div class="res-card" style="padding:12px;">
               <div class="res-head" style="margin-bottom:6px;">
                 <span class="res-id">${escapeHtml(r.time)} · ${escapeHtml(r.name)} (${escapeHtml(r.phone)})${r.depositMethod === "siru" ? ` <span style="display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:11px;font-weight:700;vertical-align:middle;">예약금 시루</span>` : ""}</span>
@@ -4336,10 +4351,17 @@ textarea.input {
               <button type="button" class="secondary-btn" data-adm-ics="${r.id}" style="min-height:36px;font-size:12.5px;width:100%;margin-top:8px;">아이폰 캘린더에 추가 (.ics)</button>
             </div>
           `).join("") + `</div>`}
-        </div>
-      `;
-      bindPayMethodEvents(wrap);
-      bindIcsEvents(wrap);
+          </div>
+          <div class="modal-actions" style="margin-top:14px;">
+            <button type="button" class="secondary-btn" id="confDayModalCloseBtn" style="width:100%;">닫기</button>
+          </div>
+        `);
+        const modalEl = document.getElementById("modalBody") || document.getElementById("modalBox") || document;
+        bindPayMethodEvents(modalEl);
+        bindIcsEvents(modalEl);
+        const closeBtn = document.getElementById("confDayModalCloseBtn");
+        if (closeBtn) closeBtn.addEventListener("click", closeModal);
+      };
 
       wrap.querySelectorAll("[data-res-view]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -4387,8 +4409,10 @@ textarea.input {
       }
       wrap.querySelectorAll("[data-conf-day]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.adminConfSelectedDate = btn.getAttribute("data-conf-day");
+          const dk = btn.getAttribute("data-conf-day");
+          state.adminConfSelectedDate = dk;
           renderAdminReservations();
+          openConfDayModal(dk);
         });
       });
       return;
