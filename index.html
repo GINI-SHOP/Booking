@@ -2524,7 +2524,7 @@ textarea.input {
   }
 
   function isDateBookedSlot(dateStr, timeStr, excludeId) {
-    if (!_sbAdminPin && _sbOccupiedSlots.some((s) => s.date === dateStr && s.time === timeStr && s.status !== "cancelled")) {
+    if (!_sbAdminPin && _sbOccupiedSlots.some((s) => s.date === dateStr && s.time === timeStr && s.status !== "cancelled" && s.status !== "deleted")) {
       return true;
     }
     return getAllReservations().some((r) =>
@@ -3506,11 +3506,11 @@ textarea.input {
     const shop = getShop();
     const name = lookupNameEl.value.trim();
     const digits = phoneDigits(lookupPhoneEl.value);
-    const matches = Array.isArray(_sbLookupMatches)
+    const matches = (Array.isArray(_sbLookupMatches)
       ? _sbLookupMatches
       : getAllReservations().filter((r) =>
           r.name.trim() === name && phoneDigits(r.phone) === digits
-        );
+        )).filter((r) => r && r.status !== "deleted");
 
     if (matches.length === 0) {
       wrap.innerHTML = `
