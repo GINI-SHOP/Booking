@@ -4457,10 +4457,10 @@ textarea.input {
             ${r.status === "approved_unpaid" ? `<button type="button" class="primary-btn" data-adm-confirm="${r.id}" style="min-height:38px;font-size:12.5px;flex:1;">입금 확인 · 확정</button>` : ""}
             ${r.status === "pending" ? `<button type="button" class="secondary-btn" data-adm-hold="${r.id}" style="min-height:38px;font-size:12.5px;">보류</button>` : ""}
             ${r.status !== "cancelled" && r.status !== "deleted" ? `<button type="button" class="secondary-btn" data-adm-rs="${r.id}" style="min-height:38px;font-size:12.5px;">일정 변경</button>` : ""}
-            ${r.status !== "cancelled" && r.status !== "deleted" ? `<button type="button" class="danger-btn" data-adm-noshow="${r.id}" style="min-height:38px;font-size:12.5px;">노쇼</button>` : ""}
+            ${r.status === "confirmed" ? `<button type="button" class="secondary-btn" data-adm-ics="${r.id}" style="min-height:38px;font-size:12.5px;">캘린더 추가</button>` : ""}
             ${r.status !== "cancelled" && r.status !== "deleted" ? `<button type="button" class="danger-btn" data-adm-cancel="${r.id}" style="min-height:38px;font-size:12.5px;">취소</button>` : ""}
+            ${r.status !== "cancelled" && r.status !== "deleted" ? `<button type="button" class="danger-btn" data-adm-noshow="${r.id}" style="min-height:38px;font-size:12.5px;">노쇼</button>` : ""}
             ${r.status === "cancelled" || r.status === "deleted" ? `<button type="button" class="primary-btn" data-adm-restore="${r.id}" style="min-height:38px;font-size:12.5px;flex:1;">복구</button>` : ""}
-            ${r.status === "confirmed" ? `<button type="button" class="secondary-btn" data-adm-ics="${r.id}" style="min-height:38px;font-size:12.5px;">아이폰 캘린더 추가</button>` : ""}
             ${r.status !== "deleted" ? `<button type="button" class="secondary-btn" data-adm-del="${r.id}" style="min-height:38px;font-size:12.5px;">삭제</button>` : `<button type="button" class="danger-btn" data-adm-perm-del="${r.id}" style="min-height:38px;font-size:12.5px;">영구 삭제</button>`}
           </div>
         </div>
