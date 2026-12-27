@@ -4002,10 +4002,10 @@ textarea.input {
           </div>
         </div>
         <div class="card" style="margin-bottom:14px;">
-          <div class="cal-head" style="justify-content:center;gap:14px;">
-            <button type="button" class="cal-nav" data-conf-move="-1" aria-label="이전 달">‹</button>
-            <button type="button" id="confJumpMonthBtn" class="cal-title" style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;">${y}년 ${m + 1}월 ▾</button>
-            <button type="button" class="cal-nav" data-conf-move="1" aria-label="다음 달">›</button>
+          <div class="cal-head" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap;margin-bottom:14px;">
+            <button type="button" class="cal-nav" data-conf-move="-1" aria-label="이전 달" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;flex-shrink:0;margin:0;">‹</button>
+            <button type="button" id="confJumpMonthBtn" class="cal-title" style="display:inline-flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap;flex-shrink:0;margin:0;">${y}년 ${m + 1}월 ▾</button>
+            <button type="button" class="cal-nav" data-conf-move="1" aria-label="다음 달" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;flex-shrink:0;margin:0;">›</button>
           </div>
           <div class="cal-weekdays">${WEEKDAY_KO.map((w) => `<span>${w}</span>`).join("")}</div>
           <div class="cal-grid">${cells}</div>
