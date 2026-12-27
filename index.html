@@ -3303,6 +3303,62 @@ textarea.input {
     });
   }
 
+  function formatGiniCalTitle(r) {
+    const menus = (r.menus || []).map((m) => m.name).join(", ");
+    const prefix = menus.includes("펌") ? "펌" : (menus ? menus.split(",")[0].trim() : "예약");
+    const [hh, mm] = String(r.time || "00:00").split(":").map(Number);
+    const h12 = hh === 0 ? 12 : hh > 12 ? hh - 12 : hh;
+    const tLabel = mm ? `${h12}시${mm}분` : `${h12}시`;
+    return `${prefix} ${tLabel} ${r.name}님`;
+  }
+
+  function downloadReservationIcs(r) {
+    const [y, m, d] = String(r.date || "2026-12-27").split("-").map(Number);
+    const [hh, mm] = String(r.time || "11:00").split(":").map(Number);
+    const startLocal = new Date(y, m - 1, d, hh, mm, 0);
+    const endLocal = new Date(startLocal.getTime() + 60 * 60000);
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const fmtIcs = (dt) =>
+      `${dt.getFullYear()}${pad2(dt.getMonth() + 1)}${pad2(dt.getDate())}T${pad2(dt.getHours())}${pad2(dt.getMinutes())}00`;
+    const title = formatGiniCalTitle(r);
+    const menuNames = (r.menus || []).map((x) => x.name).join(", ");
+    const desc = `지니샵 예약번호 ${r.id} | 연락처: ${r.phone} | 시술: ${menuNames} | 금액: ${r.totalText}`;
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//GINI SHOP//Booking//KO",
+      "CALSCALE:GREGORIAN",
+      "BEGIN:VEVENT",
+      `UID:${r.id}@ginishop.booking`,
+      `DTSTAMP:${fmtIcs(new Date())}Z`,
+      `DTSTART;TZID=Asia/Seoul:${fmtIcs(startLocal)}`,
+      `DTEND;TZID=Asia/Seoul:${fmtIcs(endLocal)}`,
+      `SUMMARY:${title}`,
+      `DESCRIPTION:${desc}`,
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${r.id}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast(`아이폰 캘린더 파일 열기: ${title}`);
+  }
+
+  function bindIcsEvents(container) {
+    container.querySelectorAll("[data-adm-ics]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = readJson(KEY_RES_ITEM(btn.getAttribute("data-adm-ics")), null);
+        if (r) downloadReservationIcs(r);
+      });
+    });
+  }
+
   function statusBadgeHtml(status, cancelReason) {
     if (status === "confirmed") return `<span class="status-badge status-confirmed">예약 확정</span>`;
     if (status === "approved_unpaid") return `<span class="status-badge status-pending" style="background:#FFF3E6;color:#8A4A12;border:1px solid #F0D2B2;">미입금</span>`;
@@ -3844,11 +3900,13 @@ textarea.input {
               </div>
               <div style="font-size:13px;color:var(--ink-muted);">${escapeHtml(r.menus.map((m) => m.name).join(", "))} · ${escapeHtml(r.totalText)}</div>
               ${renderPayMethodBox(r)}
+              <button type="button" class="secondary-btn" data-adm-ics="${r.id}" style="min-height:36px;font-size:12.5px;width:100%;margin-top:8px;">아이폰 캘린더에 추가 (.ics)</button>
             </div>
           `).join("") + `</div>`}
         </div>
       `;
       bindPayMethodEvents(wrap);
+      bindIcsEvents(wrap);
 
       wrap.querySelectorAll("[data-res-view]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -3966,6 +4024,7 @@ textarea.input {
             ${r.status !== "cancelled" ? `<button type="button" class="danger-btn" data-adm-cancel="${r.id}" style="min-height:38px;font-size:12.5px;">취소</button>` : ""}
             ${r.status === "cancelled" ? `<button type="button" class="primary-btn" data-adm-restore="${r.id}" style="min-height:38px;font-size:12.5px;flex:1;">복구</button>` : ""}
             ${r.status === "confirmed" ? `<button type="button" class="${localStorage.getItem(STORAGE_PREFIX + "cal_pick") === r.id ? "primary-btn" : "secondary-btn"}" data-adm-cal-pick="${r.id}" style="min-height:38px;font-size:12.5px;">${localStorage.getItem(STORAGE_PREFIX + "cal_pick") === r.id ? "✓ 캘린더 선택됨" : "캘린더 선택"}</button>` : ""}
+            ${r.status === "confirmed" ? `<button type="button" class="secondary-btn" data-adm-ics="${r.id}" style="min-height:38px;font-size:12.5px;">아이폰 캘린더 추가</button>` : ""}
             <button type="button" class="secondary-btn" data-adm-del="${r.id}" style="min-height:38px;font-size:12.5px;">삭제</button>
           </div>
         </div>
@@ -3980,6 +4039,7 @@ textarea.input {
       });
     });
     bindPayMethodEvents(wrap);
+    bindIcsEvents(wrap);
     const syncHint = document.getElementById("adminCalPickHint");
     if (syncHint) {
       const pickedId = localStorage.getItem(STORAGE_PREFIX + "cal_pick");
