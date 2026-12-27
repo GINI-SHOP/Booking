@@ -4294,9 +4294,8 @@ textarea.input {
           ${todayList.length === 0 ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">오늘 확정된 예약이 없어요.</p>` : `<div style="display:flex;flex-direction:column;gap:6px;">${todayList.map((r) => `
             <button type="button" data-conf-day="${r.date}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:left;cursor:pointer;">
               <div style="min-width:0;flex:1;">
-                <div style="font-size:13.5px;font-weight:700;color:var(--ink);">${escapeHtml(r.time)} · ${escapeHtml(r.name)}${r.depositMethod === "siru" ? ` <span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:10.5px;font-weight:700;vertical-align:middle;">시루</span>` : ""}</div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.time)} · ${escapeHtml(r.name)} <span style="font-weight:600;color:var(--accent-dark);">(${escapeHtml(r.menus.map((m) => m.name).join(", "))})</span>${r.depositMethod === "siru" ? ` <span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:10.5px;font-weight:700;vertical-align:middle;">시루</span>` : ""}</div>
               </div>
-              <span style="font-size:12.5px;font-weight:600;color:var(--accent-dark);flex-shrink:0;text-align:right;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.menus.map((m) => m.name).join(", "))}</span>
             </button>
           `).join("")}</div>`}
         </div>
@@ -5536,7 +5535,7 @@ textarea.input {
   setInterval(() => sbPullAll(sbRerenderCurrentView), 4000);
 
   // Auto-update detector for iOS Safari / Home Screen cache
-  const APP_VERSION = "20261227-1457";
+  const APP_VERSION = "20261227-1459";
   let _updateBannerShown = false;
   function showUpdateBanner(newVer) {
     if (_updateBannerShown) return;
