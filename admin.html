@@ -1988,14 +1988,31 @@ textarea.input {
     return text ? JSON.parse(text) : null;
   }
 
+  let _sbPendingWrites = 0;
+  let _sbLastWriteAt = 0;
+
   function sbAdminUpsert(key, value) {
     if (!_sbAdminPin || !sbShouldSync(key) || _sbApplyingRemote) return;
-    sbRpc("gini_admin_set", { p_pin: _sbAdminPin, p_key: key, p_value: String(value) }).catch(() => {});
+    _sbPendingWrites++;
+    _sbLastWriteAt = Date.now();
+    sbRpc("gini_admin_set", { p_pin: _sbAdminPin, p_key: key, p_value: String(value) })
+      .catch(() => {})
+      .finally(() => {
+        _sbPendingWrites = Math.max(0, _sbPendingWrites - 1);
+        _sbLastWriteAt = Date.now();
+      });
   }
 
   function sbAdminDelete(key) {
     if (!_sbAdminPin || !sbShouldSync(key) || _sbApplyingRemote) return;
-    sbRpc("gini_admin_delete", { p_pin: _sbAdminPin, p_key: key }).catch(() => {});
+    _sbPendingWrites++;
+    _sbLastWriteAt = Date.now();
+    sbRpc("gini_admin_delete", { p_pin: _sbAdminPin, p_key: key })
+      .catch(() => {})
+      .finally(() => {
+        _sbPendingWrites = Math.max(0, _sbPendingWrites - 1);
+        _sbLastWriteAt = Date.now();
+      });
   }
 
   function sbClearPrivateLocalCache() {
@@ -2028,6 +2045,7 @@ textarea.input {
   };
 
   async function sbPullAll(rerender) {
+    if (_sbPendingWrites > 0 || (Date.now() - _sbLastWriteAt) < 2500) return false;
     try {
       if (_sbAdminPin) {
         const obj = await sbRpc("gini_admin_get_all", { p_pin: _sbAdminPin });
@@ -5170,7 +5188,7 @@ textarea.input {
 
   // Initial pull + gentle 12-second cloud sync loop
   sbPullAll(sbRerenderCurrentView);
-  setInterval(() => sbPullAll(sbRerenderCurrentView), 12000);
+  setInterval(() => sbPullAll(sbRerenderCurrentView), 4000);
 
   // Hide customer top nav on dedicated admin page
   const _admTopNav = document.querySelector(".top-nav");
