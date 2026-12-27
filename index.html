@@ -1,0 +1,4746 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>지니샵 예약하기</title>
+<style>
+/*
+  Design concept:
+  Tailored to the real GINISHOP brand logo: crisp black monogram (G·I·N) over a
+  soft periwinkle watercolor brush stroke (#95ACD8 / #9CB1DC) with airy white spaced lettering.
+  Palette:
+  - Porcelain-mist ground: #F7F9FC, crisp gallery white sheets: #FFFFFF
+  - Pure ink-charcoal: #161922 (echoing the monogram)
+  - Brand periwinkle: #95ACD8 (visual accent), deep slate-periwinkle #5871A3 / #435A87 (high-contrast text & active states)
+  - Mist-blue wash: #EEF2FA
+  Dark mode dims to midnight-slate (#11141B) with #9CB1DC periwinkle accents.
+*/
+
+:root {
+  --bg: #F6F8FC;
+  --bg-soft: #ECF0F7;
+  --surface: #FFFFFF;
+  --surface-elev: #FCFDFE;
+  --ink: #161922;
+  --ink-muted: #596070;
+  --ink-soft: #858DA0;
+  --brand: #95ACD8;
+  --brand-light: #9CB1DC;
+  --accent: #526A99;
+  --accent-dark: #3F5580;
+  --accent-soft: #EEF2FA;
+  --accent-line: #C5D3EB;
+  --line: #E3E8F1;
+  --line-strong: #CFD7E6;
+  --danger: #A6464F;
+  --danger-soft: #F9EEF0;
+  --ok: #3B6C58;
+  --ok-soft: #EAF3EE;
+  --sunday: #B3555E;
+  --saturday: #4A669C;
+  --shadow: 0 14px 36px rgba(22, 25, 34, 0.055);
+  --shadow-sm: 0 4px 16px rgba(22, 25, 34, 0.04);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --font-display: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  --font-en: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10131A;
+    --bg-soft: #171B24;
+    --surface: #1B202B;
+    --surface-elev: #212734;
+    --ink: #F2F4F8;
+    --ink-muted: #B0B8C9;
+    --ink-soft: #7B859B;
+    --brand: #95ACD8;
+    --brand-light: #A9BDE3;
+    --accent: #9CB1DC;
+    --accent-dark: #C2D1EE;
+    --accent-soft: rgba(149, 172, 216, 0.16);
+    --accent-line: rgba(149, 172, 216, 0.36);
+    --line: #2A3140;
+    --line-strong: #374054;
+    --danger: #E28B93;
+    --danger-soft: rgba(226, 139, 147, 0.14);
+    --ok: #8EC2AA;
+    --ok-soft: rgba(142, 194, 170, 0.14);
+    --sunday: #E09299;
+    --saturday: #9CB6E6;
+    --shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+    --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+
+.header-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  min-height: 44px;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-ko {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.brand-en {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-link-btn {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+
+.header-link-btn:active {
+  transform: scale(0.97);
+}
+
+.header-link-btn:hover {
+  border-color: var(--accent);
+}
+
+.header-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.header-icon-btn:active {
+  transform: scale(0.94);
+  background: var(--bg-soft);
+}
+
+.header-icon-btn:hover {
+  color: var(--ink);
+  background: var(--bg-soft);
+}
+
+/* Main container */
+.shell {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px calc(120px + env(safe-area-inset-bottom));
+}
+
+.shell.no-sticky {
+  padding-bottom: calc(40px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 900px) {
+  .shell {
+    max-width: 980px;
+    padding: 32px 24px calc(116px + env(safe-area-inset-bottom));
+  }
+  .booking-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .booking-grid .span-full {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Hero Banner */
+.hero {
+  position: relative;
+  padding: 28px 22px 26px;
+  margin-bottom: 18px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(149, 172, 216, 0.22), transparent 50%),
+    radial-gradient(circle at 88% 92%, rgba(156, 177, 220, 0.20), transparent 48%);
+  pointer-events: none;
+}
+
+.hero-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 6px 20px rgba(82, 106, 153, 0.08);
+  border: 1px solid rgba(149, 172, 216, 0.22);
+}
+
+.hero-logo {
+  display: block;
+  width: 118px;
+  height: auto;
+  object-fit: contain;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+
+.hero-ornament-line {
+  width: 30px;
+  height: 1px;
+  background: var(--accent-line);
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.hero-sub {
+  margin: 8px auto 0;
+  max-width: 380px;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.meta-chip {
+  font-size: 12px;
+  color: var(--ink-muted);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+/* Section cards */
+.booking-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.card-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.step-num {
+  font-family: var(--font-en);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.card-hint {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+/* Form fields */
+.field {
+  margin-bottom: 14px;
+}
+
+.field:last-child {
+  margin-bottom: 0;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-bottom: 7px;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-elev);
+  font-size: 15px;
+  color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--ink-soft);
+}
+
+.input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+textarea.input {
+  min-height: 82px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+/* Calendar */
+.cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.cal-month {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cal-arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.cal-arrow:active {
+  transform: scale(0.93);
+}
+
+.cal-arrow:hover {
+  border-color: var(--accent);
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+.cal-weekdays .sun { color: var(--sunday); }
+.cal-weekdays .sat { color: var(--saturday); }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.cal-day {
+  position: relative;
+  min-height: 44px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  border: 1px solid transparent;
+  transition: background 0.14s ease, transform 0.1s ease, border-color 0.14s ease;
+}
+
+.cal-day.sun:not(:disabled):not(.selected) { color: var(--sunday); }
+.cal-day.sat:not(:disabled):not(.selected) { color: var(--saturday); }
+
+.cal-day:not(:disabled):hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+.cal-day:not(:disabled):active {
+  transform: scale(0.93);
+}
+
+.cal-day.today:not(.selected)::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.cal-day.selected {
+  background: var(--accent);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 6px 14px rgba(31, 28, 24, 0.22);
+}
+
+.cal-day.other-month {
+  opacity: 0.26;
+}
+
+.cal-day:disabled {
+  color: var(--ink-soft);
+  opacity: 0.42;
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+
+.cal-day.empty {
+  pointer-events: none;
+}
+
+.cal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-selected { background: var(--accent); }
+.dot-disabled { background: var(--line-strong); }
+
+.selected-date-pill {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+/* Time slots */
+.time-empty {
+  margin: 0;
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  background: var(--bg);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.time-btn {
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-elev);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.time-btn:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.time-btn:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.time-btn.selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 6px 14px rgba(31, 28, 24, 0.18);
+}
+
+.time-btn:disabled {
+  background: var(--bg);
+  border-color: var(--line);
+  color: var(--ink-soft);
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+/* Menu list */
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-item {
+  width: 100%;
+  min-height: 62px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-elev);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.menu-item:hover {
+  border-color: var(--accent-line);
+}
+
+.menu-item:active {
+  transform: scale(0.99);
+}
+
+.menu-item.selected {
+  border-color: var(--brand);
+  background: var(--accent-soft);
+  box-shadow: 0 4px 14px rgba(149, 172, 216, 0.22);
+}
+
+.menu-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.menu-check {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 6px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.menu-item.selected .menu-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.menu-info {
+  min-width: 0;
+}
+
+.menu-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.menu-desc {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.menu-price {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.menu-price.inquiry {
+  color: var(--accent-dark);
+  font-size: 12.5px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+/* Sticky bottom bar */
+.sticky-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--line);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 30px rgba(31, 28, 24, 0.06);
+}
+
+.sticky-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+@media (min-width: 900px) {
+  .sticky-inner {
+    max-width: 980px;
+  }
+}
+
+.sticky-summary {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sticky-label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sticky-total {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 1px;
+}
+
+.primary-btn {
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+
+.primary-btn:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+
+.primary-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.primary-btn:disabled {
+  opacity: 0.35;
+}
+
+.primary-btn.full {
+  width: 100%;
+}
+
+.secondary-btn {
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+
+.secondary-btn:hover {
+  border-color: var(--accent);
+}
+
+.secondary-btn:active {
+  transform: scale(0.97);
+}
+
+.danger-btn {
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.danger-btn:active {
+  transform: scale(0.97);
+}
+
+/* Sub-views (Lookup, Admin, Complete) */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 4px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.back-btn:hover {
+  color: var(--ink);
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.page-sub {
+  margin: 6px 0 20px;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+
+.notice-box {
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.error-msg {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Review step cards */
+.review-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.review-hero {
+  text-align: center;
+  padding: 12px 0 8px;
+}
+
+.review-check-badge {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.policy-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+
+.policy-head svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.policy-head.danger svg {
+  color: var(--danger);
+}
+
+.policy-bullets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.policy-note {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent-dark);
+}
+
+.copy-acct-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.copy-btn {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.copy-btn:active {
+  transform: scale(0.96);
+}
+
+.policy-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+
+.consent-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  text-align: left;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.consent-row:hover {
+  background: var(--bg);
+}
+
+.consent-row.checked {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+.consent-box {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 6px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--bg-soft);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: transparent;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.consent-row.checked .consent-box {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.consent-label {
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.consent-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 14px 0;
+}
+
+.read-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border: 1px solid var(--accent-line);
+}
+
+.timeout-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #FFF3E6;
+  color: #8A4A12;
+  border: 1px solid #F0D2B2;
+}
+
+.consent-answer-wrap {
+  margin-top: 8px;
+  padding: 0 2px;
+}
+
+.consent-answer-wrap .input {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.sub-tab-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.sub-tab-btn {
+  flex: 1;
+  min-height: 36px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.sub-tab-btn.active {
+  background: var(--bg-soft);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.slot-manage-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.slot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.slot-chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.slot-del-x {
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.78;
+}
+
+.slot-del-x:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.inline-add-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.inline-add-row .input {
+  flex: 1;
+  min-height: 44px;
+}
+
+.gen-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.gen-grid select.input,
+.input-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--bg-soft);
+  color: var(--ink);
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.color-picker {
+  width: 48px;
+  height: 44px;
+  padding: 2px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+  cursor: pointer;
+}
+
+.swatch-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.menu-admin-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--bg-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Full iOS-style month view for Personal Calendar */
+.pcal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.pcal-cell {
+  min-width: 0;
+  min-height: 82px;
+  padding: 5px 2px 6px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  text-align: left;
+  background: transparent;
+}
+
+.pcal-cell.empty {
+  background: transparent;
+}
+
+.pcal-num-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.pcal-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pcal-num.weekend {
+  color: var(--ink-muted);
+}
+
+.pcal-num.today {
+  background: #EF4444;
+  color: #FFFFFF;
+}
+
+.pcal-pill {
+  display: block;
+  width: 100%;
+  padding: 2px 3px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.02em;
+}
+
+.pcal-more {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.footer-admin-btn {
+  margin-top: 10px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media (prefers-color-scheme: dark) {
+  .timeout-badge {
+    background: rgba(240, 182, 127, 0.14);
+    color: #F0B67F;
+    border-color: rgba(240, 182, 127, 0.3);
+  }
+}
+
+.deposit-bank-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+
+.deposit-bank-title {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #8A4A12;
+}
+
+.deposit-bank-text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #70390B;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-outline-btn {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 12px;
+  border: 1.5px solid var(--accent-line);
+  background: var(--bg-soft);
+  color: var(--accent-dark);
+  font-size: 15px;
+  font-weight: 600;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.home-outline-btn:active {
+  transform: scale(0.985);
+  background: var(--accent-soft);
+}
+
+@media (prefers-color-scheme: dark) {
+  .deposit-bank-title {
+    color: #F0B67F;
+  }
+  .deposit-bank-text {
+    color: #E7C9AA;
+  }
+}
+
+/* Receipt / Confirmation */
+.receipt-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 28px 22px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.stamp {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  display: grid;
+  place-items: center;
+  animation: stampPop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes stampPop {
+  0% { transform: scale(1.35); opacity: 0; }
+  70% { transform: scale(0.94); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.receipt-list {
+  margin: 22px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.receipt-key {
+  width: 72px;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.receipt-val {
+  flex: 1;
+  color: var(--ink);
+  font-weight: 500;
+  text-align: left;
+  word-break: keep-all;
+}
+
+.receipt-val.strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent-dark);
+}
+
+/* Status badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pending {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border: 1px solid var(--accent-line);
+}
+
+.status-confirmed {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.status-cancelled {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Reservation cards */
+.res-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.res-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.res-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.res-id {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.res-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.res-actions > button {
+  flex: 1;
+  min-width: 110px;
+}
+
+/* Admin tabs */
+.tab-bar {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+
+.tab-btn {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toggle-chip {
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-elev);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.toggle-chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.stat-num {
+  font-family: var(--font-en);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
+/* Modal / sheet */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(20, 18, 16, 0.52);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop {
+    align-items: center;
+  }
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 440px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.modal-body {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin: 0 0 18px;
+  line-height: 1.55;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-actions > button {
+  flex: 1;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 120;
+  background: var(--ink);
+  color: var(--surface);
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.footer-note {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="홈으로">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M4 13c3.5-4 12.5-4 16 0"/>
+          <path d="M7.5 10.6 6.2 7.4"/>
+          <path d="M12 9.9V6.2"/>
+          <path d="M16.5 10.6l1.3-3.2"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-ko" id="headerShopKo">지니샵</span>
+        <span class="brand-en" id="headerShopEn">GINISHOP</span>
+      </span>
+    </button>
+    <div class="header-actions">
+      <button type="button" class="header-link-btn" id="navNoticeBtn">공지</button>
+      <button type="button" class="header-link-btn" id="navLookupBtn">예약 확인 · 변경 · 취소</button>
+      <button type="button" class="header-icon-btn" id="navAdminBtn" aria-label="관리자">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.66.09 1.24.53 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="shell" id="mainShell">
+
+  <!-- VIEW 1: BOOKING -->
+  <section id="viewBooking">
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="hero-logo-wrap">
+          <img class="hero-logo" src="logo.png" alt="GINISHOP 로고">
+        </div>
+        <h1 class="hero-title" id="heroTitle">지니샵 예약</h1>
+        <p class="hero-sub" id="heroSub">원하시는 날짜와 시술을 선택해 주세요.
+신청 후 샵 확인을 거쳐 예약이 최종 확정됩니다.</p>
+        <div class="hero-meta">
+          <span class="meta-chip">100% 예약제</span>
+          <span class="meta-chip">1:1 맞춤 시술</span>
+          <span class="meta-chip">주차 가능</span>
+          <span class="meta-chip">동반시술 가능</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="pinnedNoticeBanner" class="hidden" style="margin-bottom:14px;"></div>
+
+    <div class="booking-grid">
+      <!-- Step 1: Info -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="step-num">01</span>
+            <h2 class="card-title">예약자 정보</h2>
+          </div>
+          <span class="card-hint">필수 입력</span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="custName">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.87 3.13-7 7-7s7 3.13 7 7"/></svg>
+            이름
+          </label>
+          <input class="input" id="custName" type="text" placeholder="예약자 성함" autocomplete="name">
+        </div>
+        <div class="field">
+          <label class="field-label" for="custPhone">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            휴대폰 번호
+          </label>
+          <input class="input" id="custPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" autocomplete="tel">
+        </div>
+      </div>
+
+      <!-- Step 2: Date -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="step-num">02</span>
+            <h2 class="card-title">날짜 선택</h2>
+          </div>
+          <span class="card-hint">예약 가능한 날짜 선택</span>
+        </div>
+        <div id="bookingCalendar"></div>
+      </div>
+
+      <!-- Step 3: Time -->
+      <div class="card span-full">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="step-num">03</span>
+            <h2 class="card-title">시간 선택</h2>
+          </div>
+          <span class="card-hint" id="timeHint">날짜를 먼저 선택해 주세요</span>
+        </div>
+        <div id="timeSlotWrap">
+          <p class="time-empty">먼저 날짜를 선택해 주세요.</p>
+        </div>
+      </div>
+
+      <!-- Step 4: Menu -->
+      <div class="card span-full">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="step-num">04</span>
+            <h2 class="card-title">시술 메뉴</h2>
+          </div>
+          <span class="card-hint">복수 선택 가능</span>
+        </div>
+        <div class="menu-list" id="menuList"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <button type="button" class="primary-btn full" id="submitBookingBtn" style="width:100%;">예약 신청하기</button>
+    </div>
+
+    <p class="footer-note">
+      * 이 페이지는 지니샵 예약 사이트 시안(프로토타입)이에요.<br>
+      예약 내역과 관리자 설정은 이 미니앱에 저장됩니다.<br>
+      <button type="button" class="footer-admin-btn" id="footerAdminBtn">관리자</button>
+    </p>
+  </section>
+
+  <!-- VIEW 1.5: REVIEW & AGREEMENT -->
+  <section id="viewReview" class="hidden">
+    <button type="button" class="back-btn" id="reviewBackBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      예약 정보 수정하기
+    </button>
+    <div id="reviewContent"></div>
+  </section>
+
+  <!-- VIEW 2: COMPLETE -->
+  <section id="viewComplete" class="hidden">
+    <div id="completeContent"></div>
+  </section>
+
+  <!-- VIEW 3: LOOKUP -->
+  <section id="viewLookup" class="hidden">
+    <button type="button" class="back-btn" data-go="booking">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      예약하기로 돌아가기
+    </button>
+    <h1 class="page-title">예약 확인 · 변경 · 취소</h1>
+    <p class="page-sub">이름과 휴대폰 번호로 예약 내역을 조회합니다.</p>
+    <div class="card">
+      <div class="field">
+        <label class="field-label" for="lookupName">이름</label>
+        <input class="input" id="lookupName" type="text" placeholder="예약자 성함">
+      </div>
+      <div class="field">
+        <label class="field-label" for="lookupPhone">휴대폰 번호</label>
+        <input class="input" id="lookupPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000" maxlength="13">
+      </div>
+      <button type="button" class="primary-btn full" id="lookupSubmitBtn" style="margin-top:8px;" disabled>예약 조회</button>
+    </div>
+    <div id="lookupResults"></div>
+  </section>
+
+  <!-- VIEW 4: ADMIN LOGIN -->
+  <section id="viewAdminLogin" class="hidden">
+    <button type="button" class="back-btn" data-go="booking">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      예약하기로 돌아가기
+    </button>
+    <h1 class="page-title">관리자 페이지</h1>
+    <p class="page-sub">원장님 전용 화면입니다.</p>
+    <div class="card">
+      <div class="field">
+        <label class="field-label" for="adminPinInput">비밀번호</label>
+        <input class="input" id="adminPinInput" type="password" inputmode="numeric" placeholder="비밀번호 입력">
+      </div>
+      <button type="button" class="primary-btn full" id="adminLoginBtn">입장하기</button>
+      <div id="adminLoginError" class="error-msg hidden"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: ADMIN DASHBOARD -->
+  <section id="viewAdmin" class="hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+      <button type="button" class="back-btn" data-go="booking" style="margin-bottom:0;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        예약 화면
+      </button>
+      <button type="button" class="header-link-btn" id="adminLogoutBtn">잠금</button>
+    </div>
+    <h1 class="page-title" style="margin-bottom:16px;">관리자 관리</h1>
+
+    <div class="tab-bar" style="gap:3px;">
+      <button type="button" class="tab-btn active" data-admin-tab="reservations" style="font-size:11.5px;padding:0 2px;">예약</button>
+      <button type="button" class="tab-btn" data-admin-tab="personalCal" style="font-size:11.5px;padding:0 2px;">개인달력</button>
+      <button type="button" class="tab-btn" data-admin-tab="schedule" style="font-size:11.5px;padding:0 2px;">휴무·시간</button>
+      <button type="button" class="tab-btn" data-admin-tab="menus" style="font-size:11.5px;padding:0 2px;">메뉴</button>
+      <button type="button" class="tab-btn" data-admin-tab="notices" style="font-size:11.5px;padding:0 2px;">공지</button>
+      <button type="button" class="tab-btn" data-admin-tab="settings" style="font-size:11.5px;padding:0 2px;">설정</button>
+    </div>
+
+    <div id="adminTabReservations"></div>
+    <div id="adminTabPersonalCal" class="hidden"></div>
+    <div id="adminTabSchedule" class="hidden"></div>
+    <div id="adminTabMenus" class="hidden"></div>
+    <div id="adminTabNotices" class="hidden"></div>
+    <div id="adminTabSettings" class="hidden"></div>
+    <div id="adminCalSyncBar" style="margin-top:14px;">
+      <div id="adminCalPickHint" style="font-size:12.5px;color:var(--ink-muted);text-align:center;margin-bottom:6px;">등록할 확정 예약 카드에서 [캘린더 선택]을 누른 뒤 아래 버튼을 눌러 주세요.</div>
+      <a href="prompt:지니샵에서 선택한 예약 1건을 내 아이폰 캘린더에 등록해 줘" class="primary-btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%;">선택한 예약 → 아이폰 캘린더에 등록하기</a>
+      <a href="prompt:지니샵에서 취소된 예약을 내 아이폰 캘린더에서도 삭제해 줘" class="secondary-btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%;margin-top:8px;">취소된 예약 → 아이폰 캘린더에서 삭제하기</a>
+    </div>
+  </section>
+
+</main>
+
+<!-- Hidden stub kept for JS compatibility (submit button moved inline below menus) -->
+<div class="sticky-bar hidden" id="stickyBar"></div>
+
+<!-- Modal Root -->
+<div class="modal-backdrop hidden" id="modalBackdrop">
+  <div class="modal-sheet" id="modalSheet"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_PREFIX = "gini_v1_";
+  const KEY_SHOP = STORAGE_PREFIX + "shop";
+  const KEY_SCHEDULE = STORAGE_PREFIX + "schedule";
+  const KEY_MENUS = STORAGE_PREFIX + "menus";
+  const KEY_NOTICES = STORAGE_PREFIX + "notices";
+  const KEY_PIN = STORAGE_PREFIX + "pin";
+  const KEY_RES_INDEX = STORAGE_PREFIX + "res_index";
+  const KEY_RES_ITEM = (id) => STORAGE_PREFIX + "res_" + id;
+
+  const DEFAULT_SHOP = {
+    nameKo: "지니샵",
+    nameEn: "GINISHOP",
+    heroTitle: "지니샵 예약",
+    heroSub: "원하시는 날짜와 시술을 선택해 주세요.\n신청 후 샵 확인을 거쳐 예약이 최종 확정됩니다.",
+    accentColor: "#95ACD8",
+    depositAmountText: "2만원",
+    depositDuoText: "4만원 (1인 2만원)",
+    depositBank: "카카오뱅크",
+    depositAccount: "3333-16-4951663",
+    depositOwner: "송의진",
+    depositTimeoutMin: 15,
+    depositNote: "*15분이내 미입금시 예약자동취소*",
+    changePolicyText: "예약 변경 및 취소는 예약일 3일전까지 가능합니다. (1회)",
+    noshowPolicyText: "예약당일 날짜 및 시간 변경 불가이며 사전 연락없이 또는\n예약시간보다 10분이상 지각시 노쇼처리됩니다.\n(예약금 환불 불가)",
+    extraSlotEnabled: true,
+    extraSlotLabel: "그 외 시간 예약 요청"
+  };
+
+  const DEFAULT_TIME_LIST = ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
+
+  const DEFAULT_SCHEDULE = {
+    closedWeekdays: [1], // Monday off (0=Sun, 1=Mon...)
+    blockedDates: [],    // YYYY-MM-DD
+    timeSlots: DEFAULT_TIME_LIST.slice(),
+    weekdaySlots: DEFAULT_TIME_LIST.slice(),
+    weekendSlots: ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"],
+    customSlots: [],
+    removedSlots: [],
+    weekdayRemovedSlots: [],
+    weekendRemovedSlots: [],
+    dateSlotOverrides: {}, // { "YYYY-MM-DD": ["10:00", ...] }
+    weekdayOpen: "10:00",
+    weekdayClose: "17:00",
+    weekendOpen: "10:00",
+    weekendClose: "16:00",
+    intervalMin: 60,
+    lunchEnabled: false,
+    lunchStart: "12:00",
+    lunchEnd: "13:00",
+    cutoffMinBefore: 15,
+    bookingWindowDays: 14,
+    extraSlots: ["19:30", "20:00", "20:30"],
+    extraDisabledDates: [],
+    extraHiddenByDate: {} // { "YYYY-MM-DD": ["20:00", ...] }
+  };
+
+  const DEFAULT_MENUS = [
+    { id: "m1", name: "지니펌", desc: "일반 속눈썹펌", price: 35000, priceText: "35,000원" },
+    { id: "m2", name: "수분영양펌", desc: "속눈썹이 얇거나 손상모에 추천", price: 45000, priceText: "45,000원" },
+    { id: "m3", name: "블랙톡스펌", desc: "영양+블랙틴팅", price: 55000, priceText: "55,000원" },
+    { id: "m4", name: "복구펌(스트레이트)", desc: "", price: 25000, priceText: "25,000원" },
+    { id: "m5", name: "브로우 리프트 (속눈썹x)", desc: "눈썹결 살리는 펌", price: 35000, priceText: "35,000원" },
+    { id: "m6", name: "블랙틴팅 추가", desc: "", price: 10000, priceText: "10,000원" },
+    { id: "m7", name: "타샵 연장제거", desc: "연장제거있으시면 중복선택해주세요.", price: 10000, priceText: "10,000원" },
+    { id: "m8", name: "(2인) 속눈썹펌", desc: "2인 동반예약시 선택 · 예약금은 4만원 입금 (1인 2만원)", price: 40000, priceText: "예약금 4만원", isDeposit: true },
+    { id: "m9", name: "브로우", desc: "카톡채널로 문의주세요.", price: 0, priceText: "", inquiry: true },
+    { id: "m10", name: "미인점", desc: "카톡채널로 문의주세요.", price: 0, priceText: "", inquiry: true }
+  ];
+
+  const ALL_TIME_CANDIDATES = [
+    "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30",
+    "13:00", "13:30", "14:00", "14:30", "15:00", "15:30",
+    "16:00", "16:30", "17:00", "17:30", "18:00", "18:30",
+    "19:00", "19:30", "20:00", "20:30", "21:00"
+  ];
+
+  const WEEKDAY_KO = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function readJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      return JSON.parse(raw);
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
+
+  function getShop() {
+    return Object.assign({}, DEFAULT_SHOP, readJson(KEY_SHOP, {}));
+  }
+
+  function getMenus() {
+    const saved = readJson(KEY_MENUS, null);
+    if (Array.isArray(saved) && saved.length > 0) return saved;
+    return DEFAULT_MENUS.slice();
+  }
+
+  function saveMenus(list) {
+    writeJson(KEY_MENUS, list);
+  }
+
+  function getNotices() {
+    const saved = readJson(KEY_NOTICES, []);
+    if (!Array.isArray(saved)) return [];
+    return saved.slice().sort((a, b) => {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+  }
+
+  function saveNotices(list) {
+    writeJson(KEY_NOTICES, list);
+  }
+
+  function getSchedule() {
+    const saved = readJson(KEY_SCHEDULE, {});
+    const baseSlots = Array.isArray(saved.timeSlots) && saved.timeSlots.length > 0
+      ? saved.timeSlots
+      : DEFAULT_SCHEDULE.timeSlots.slice();
+    return {
+      closedWeekdays: Array.isArray(saved.closedWeekdays) ? saved.closedWeekdays : DEFAULT_SCHEDULE.closedWeekdays.slice(),
+      blockedDates: Array.isArray(saved.blockedDates) ? saved.blockedDates : [],
+      timeSlots: baseSlots,
+      weekdaySlots: Array.isArray(saved.weekdaySlots) ? saved.weekdaySlots : baseSlots.slice(),
+      weekendSlots: Array.isArray(saved.weekendSlots) ? saved.weekendSlots : baseSlots.slice(),
+      customSlots: Array.isArray(saved.customSlots) ? saved.customSlots : [],
+      removedSlots: Array.isArray(saved.removedSlots) ? saved.removedSlots : [],
+      weekdayRemovedSlots: Array.isArray(saved.weekdayRemovedSlots) ? saved.weekdayRemovedSlots : [],
+      weekendRemovedSlots: Array.isArray(saved.weekendRemovedSlots) ? saved.weekendRemovedSlots : [],
+      dateSlotOverrides: saved.dateSlotOverrides && typeof saved.dateSlotOverrides === "object" ? saved.dateSlotOverrides : {},
+      weekdayOpen: saved.weekdayOpen || DEFAULT_SCHEDULE.weekdayOpen,
+      weekdayClose: saved.weekdayClose || DEFAULT_SCHEDULE.weekdayClose,
+      weekendOpen: saved.weekendOpen || DEFAULT_SCHEDULE.weekendOpen,
+      weekendClose: saved.weekendClose || DEFAULT_SCHEDULE.weekendClose,
+      intervalMin: Number(saved.intervalMin) || 60,
+      lunchEnabled: Boolean(saved.lunchEnabled),
+      lunchStart: saved.lunchStart || "12:00",
+      lunchEnd: saved.lunchEnd || "13:00",
+      cutoffMinBefore: saved.cutoffMinBefore === undefined ? 15 : Math.max(0, Number(saved.cutoffMinBefore) || 0),
+      bookingWindowDays: saved.bookingWindowDays === undefined ? 14 : Math.max(1, Number(saved.bookingWindowDays) || 14),
+      extraSlots: Array.isArray(saved.extraSlots) ? saved.extraSlots : ["19:30", "20:00", "20:30"],
+      extraDisabledDates: Array.isArray(saved.extraDisabledDates) ? saved.extraDisabledDates : [],
+      extraHiddenByDate: saved.extraHiddenByDate && typeof saved.extraHiddenByDate === "object" ? saved.extraHiddenByDate : {}
+    };
+  }
+
+  function timeToMin(hhmm) {
+    const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+    return (h || 0) * 60 + (m || 0);
+  }
+
+  function minToTime(min) {
+    const h = String(Math.floor(min / 60)).padStart(2, "0");
+    const m = String(min % 60).padStart(2, "0");
+    return `${h}:${m}`;
+  }
+
+  function isInLunchBreak(hhmm, schedule) {
+    if (!schedule.lunchEnabled) return false;
+    const t = timeToMin(hhmm);
+    const s = timeToMin(schedule.lunchStart);
+    const e = timeToMin(schedule.lunchEnd);
+    return s < e && t >= s && t < e;
+  }
+
+  function generateTimeRange(openStr, closeStr, intervalMin, schedule) {
+    const start = timeToMin(openStr);
+    const end = timeToMin(closeStr);
+    const step = Math.max(15, Number(intervalMin) || 60);
+    const out = [];
+    for (let m = start; m <= end; m += step) {
+      const t = minToTime(m);
+      if (schedule && isInLunchBreak(t, schedule)) continue;
+      out.push(t);
+    }
+    return out;
+  }
+
+  function getAllCandidateSlots(schedule, scope) {
+    const baseRemoved = new Set(schedule.removedSlots || []);
+    const scopeRemoved = scope === "weekday"
+      ? new Set(schedule.weekdayRemovedSlots || [])
+      : scope === "weekend"
+        ? new Set(schedule.weekendRemovedSlots || [])
+        : new Set();
+    const pool = scope === "weekday"
+      ? [...ALL_TIME_CANDIDATES, ...(schedule.customSlots || []), ...(schedule.weekdaySlots || [])]
+      : scope === "weekend"
+        ? [...ALL_TIME_CANDIDATES, ...(schedule.customSlots || []), ...(schedule.weekendSlots || [])]
+        : [...ALL_TIME_CANDIDATES, ...(schedule.customSlots || []), ...(schedule.weekdaySlots || []), ...(schedule.weekendSlots || [])];
+    return Array.from(new Set(pool)).filter((t) => {
+      if (scope === "weekday" && scopeRemoved.has(t)) return false;
+      if (scope === "weekend" && scopeRemoved.has(t)) return false;
+      if (!scope && baseRemoved.has(t)) return false;
+      if (scope === "date" && baseRemoved.has(t)) return false;
+      return true;
+    }).sort();
+  }
+
+  function getSlotsForDate(dateStr, schedule) {
+    if (dateStr && schedule.dateSlotOverrides && Array.isArray(schedule.dateSlotOverrides[dateStr])) {
+      return schedule.dateSlotOverrides[dateStr].slice().sort();
+    }
+    const d = dateStr ? parseDateKey(dateStr) : todayLocal();
+    const dow = d.getDay();
+    const isWeekend = dow === 0 || dow === 6;
+    const raw = isWeekend ? (schedule.weekendSlots || schedule.timeSlots) : (schedule.weekdaySlots || schedule.timeSlots);
+    return raw.filter((t) => !isInLunchBreak(t, schedule)).slice().sort();
+  }
+
+  function isSlotPastCutoff(dateStr, timeStr, schedule) {
+    if (!/^\d{2}:\d{2}$/.test(String(timeStr || ""))) return false;
+    const cutoffMin = Math.max(0, Number(schedule.cutoffMinBefore) || 0);
+    const d = parseDateKey(dateStr);
+    const [h, m] = timeStr.split(":").map(Number);
+    const slotMs = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m, 0).getTime();
+    return slotMs - Date.now() <= cutoffMin * 60000;
+  }
+
+  function getExtraSlotsForDate(dateStr, schedule) {
+    if (!dateStr) return [];
+    const dow = parseDateKey(dateStr).getDay();
+    if (dow === 0 || dow === 6) return []; // 주말 제외
+    if (Array.isArray(schedule.extraDisabledDates) && schedule.extraDisabledDates.includes(dateStr)) {
+      return [];
+    }
+    const hidden = (schedule.extraHiddenByDate && Array.isArray(schedule.extraHiddenByDate[dateStr]))
+      ? schedule.extraHiddenByDate[dateStr]
+      : [];
+    return (schedule.extraSlots || []).filter((t) => !hidden.includes(t)).slice().sort();
+  }
+
+  function sweepExpiredReservations() {
+    const ids = getResIndex();
+    const nowMs = Date.now();
+    let changed = false;
+    for (const id of ids) {
+      const r = readJson(KEY_RES_ITEM(id), null);
+      if (!r) continue;
+      // 1) 접수됨(pending) 후 15분 지나도록 원장님 확인 전이면 → 보류(on_hold, 손님 화면 '확인중')
+      const holdDeadline = r.holdAtTarget || (r.createdAt ? r.createdAt + 15 * 60000 : null);
+      if (r.status === "pending" && holdDeadline && nowMs >= holdDeadline) {
+        r.status = "on_hold";
+        r.holdAt = nowMs;
+        writeJson(KEY_RES_ITEM(id), r);
+        changed = true;
+      }
+      // 2) 승인(미입금) 후 타이머 만료 시 → 예약금 미입금취소
+      if (r.status === "approved_unpaid" && r.autoCancelAt && nowMs >= r.autoCancelAt) {
+        r.status = "cancelled";
+        r.cancelReason = "auto_timeout";
+        r.cancelledAt = nowMs;
+        writeJson(KEY_RES_ITEM(id), r);
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  function currentMonthKey() {
+    const d = todayLocal();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  function quotaKeyForPhone(phone) {
+    return `${STORAGE_PREFIX}quota_${phoneDigits(phone)}_${currentMonthKey()}`;
+  }
+
+  function hasUsedMonthlyQuota(phone) {
+    return localStorage.getItem(quotaKeyForPhone(phone)) === "1";
+  }
+
+  function markMonthlyQuotaUsed(phone) {
+    localStorage.setItem(quotaKeyForPhone(phone), "1");
+  }
+
+  function fmtCountdown(autoCancelAt) {
+    if (!autoCancelAt) return "";
+    const sec = Math.max(0, Math.ceil((autoCancelAt - Date.now()) / 1000));
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function renderPinnedBanner() {
+    const el = document.getElementById("pinnedNoticeBanner");
+    if (!el) return;
+    const pinned = getNotices().filter((n) => n.pinned);
+    if (pinned.length === 0) {
+      el.classList.add("hidden");
+      el.innerHTML = "";
+      return;
+    }
+    const first = pinned[0];
+    el.classList.remove("hidden");
+    el.innerHTML = `
+      <button type="button" id="pinnedBannerBtn" style="width:100%;text-align:left;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:12px;padding:11px 14px;display:flex;align-items:flex-start;gap:8px;color:var(--ink);">
+        <span style="display:inline-block;padding:2px 7px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;">공지</span>
+        <span style="flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(first.title || first.body)}</span>
+      </button>
+    `;
+    document.getElementById("pinnedBannerBtn").addEventListener("click", openNoticesModal);
+  }
+
+  function openNoticesModal() {
+    const list = getNotices();
+    const itemsHtml = list.length === 0
+      ? `<p class="modal-body" style="margin:8px 0 0;">등록된 공지사항이 없어요.</p>`
+      : list.map((n) => `
+          <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg-soft);margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+              ${n.pinned ? `<span style="padding:2px 7px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;">고정</span>` : ""}
+              <strong style="font-size:14.5px;color:var(--ink);">${escapeHtml(n.title || "공지")}</strong>
+            </div>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-muted);line-height:1.55;white-space:pre-line;">${escapeHtml(n.body)}</p>
+          </div>
+        `).join("");
+
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 class="modal-title" style="margin:0;">공지사항</h3>
+        <button type="button" class="secondary-btn" id="modalCloseBtn" style="min-height:34px;padding:0 12px;font-size:13px;">닫기</button>
+      </div>
+      <div style="max-height:62vh;overflow-y:auto;">${itemsHtml}</div>
+    `);
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+  }
+
+  function hexToRgb(hex) {
+    const clean = String(hex || "").replace("#", "").trim();
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return { r: 149, g: 172, b: 216 };
+    return {
+      r: parseInt(clean.slice(0, 2), 16),
+      g: parseInt(clean.slice(2, 4), 16),
+      b: parseInt(clean.slice(4, 6), 16)
+    };
+  }
+
+  function darkenHex(hex, factor) {
+    const { r, g, b } = hexToRgb(hex);
+    const f = factor || 0.62;
+    const toH = (v) => Math.max(0, Math.min(255, Math.round(v * f))).toString(16).padStart(2, "0");
+    return `#${toH(r)}${toH(g)}${toH(b)}`;
+  }
+
+  function applyAccentColor(hex) {
+    const color = /^#[0-9a-fA-F]{6}$/.test(String(hex || "")) ? hex : DEFAULT_SHOP.accentColor;
+    const { r, g, b } = hexToRgb(color);
+    const root = document.documentElement;
+    root.style.setProperty("--accent", color);
+    root.style.setProperty("--accent-dark", darkenHex(color, 0.56));
+    root.style.setProperty("--accent-soft", `rgba(${r}, ${g}, ${b}, 0.13)`);
+    root.style.setProperty("--accent-line", `rgba(${r}, ${g}, ${b}, 0.34)`);
+  }
+
+  function getPin() {
+    const raw = localStorage.getItem(KEY_PIN);
+    return raw ? raw : "1234";
+  }
+
+  function getResIndex() {
+    const arr = readJson(KEY_RES_INDEX, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function getAllReservations() {
+    const ids = getResIndex();
+    const list = [];
+    for (const id of ids) {
+      const r = readJson(KEY_RES_ITEM(id), null);
+      if (r && r.id) list.push(r);
+    }
+    return list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  }
+
+  function saveReservation(res) {
+    const ids = getResIndex();
+    if (!ids.includes(res.id)) {
+      ids.unshift(res.id);
+      writeJson(KEY_RES_INDEX, ids);
+    }
+    writeJson(KEY_RES_ITEM(res.id), res);
+  }
+
+  function removeReservation(id) {
+    const ids = getResIndex().filter((x) => x !== id);
+    writeJson(KEY_RES_INDEX, ids);
+    try { localStorage.removeItem(KEY_RES_ITEM(id)); } catch (_) {}
+  }
+
+  // Date helpers
+  function todayLocal() {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  function fmtDateKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseDateKey(str) {
+    const [y, m, d] = str.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function fmtDateKo(str) {
+    const d = parseDateKey(str);
+    return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAY_KO[d.getDay()]})`;
+  }
+
+  function fmtWon(num) {
+    return Number(num || 0).toLocaleString("ko-KR") + "원";
+  }
+
+  function formatPhone(val) {
+    const digits = String(val || "").replace(/\D/g, "").slice(0, 11);
+    if (digits.length < 4) return digits;
+    if (digits.length < 8) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+    if (digits.length === 10) return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+    return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+  }
+
+  function phoneDigits(val) {
+    return String(val || "").replace(/\D/g, "");
+  }
+
+  function isDateBookedSlot(dateStr, timeStr, excludeId) {
+    return getAllReservations().some((r) =>
+      r.id !== excludeId &&
+      r.status !== "cancelled" &&
+      r.date === dateStr &&
+      r.time === timeStr
+    );
+  }
+
+  function isDateDisabled(d, schedule) {
+    const today = todayLocal();
+    if (d < today) return true;
+    const maxDays = Math.max(1, Number(schedule.bookingWindowDays) || 14);
+    const maxDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + maxDays - 1);
+    if (d > maxDate) return true;
+    const key = fmtDateKey(d);
+    if (schedule.closedWeekdays.includes(d.getDay())) return true;
+    if (schedule.blockedDates.includes(key)) return true;
+    return false;
+  }
+
+  function calcTotal(menuIds) {
+    let sum = 0;
+    let hasInquiry = false;
+    let hasDeposit = false;
+    const menus = getMenus();
+    for (const id of menuIds) {
+      const m = menus.find((x) => x.id === id);
+      if (!m) continue;
+      sum += m.price;
+      if (m.inquiry) hasInquiry = true;
+      if (m.isDeposit) hasDeposit = true;
+    }
+    return { sum, hasInquiry, hasDeposit };
+  }
+
+  function totalText(menuIds) {
+    const { sum, hasInquiry, hasDeposit } = calcTotal(menuIds);
+    if (menuIds.length === 0) return "0원";
+    if (sum === 0 && hasInquiry) return "별도 문의";
+    let label = fmtWon(sum);
+    if (hasDeposit && hasInquiry) label += " (예약금·문의 포함)";
+    else if (hasDeposit) label += " (예약금 포함)";
+    else if (hasInquiry) label += " + 문의";
+    return label;
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  // App state (ephemeral UI state)
+  const now = todayLocal();
+  const state = {
+    view: "booking",
+    calYear: now.getFullYear(),
+    calMonth: now.getMonth(),
+    selectedDate: null,
+    selectedTime: null,
+    extraExpanded: false,
+    extraSelectedTime: null,
+    customTimeText: "",
+    selectedMenus: [],
+    pendingDraft: null,
+    consentPolicy: false,
+    consentDeposit: false,
+    policyAnswer: "",
+    depositAnswer: "",
+    customerNote: "",
+    lastReservation: null,
+    lookupQueried: false,
+    adminAuthed: false,
+    adminTab: "reservations",
+    adminResFilter: "all",
+    adminResView: "list",
+    adminResSearch: "",
+    adminConfCalYear: now.getFullYear(),
+    adminConfCalMonth: now.getMonth(),
+    adminConfSelectedDate: fmtDateKey(now),
+    personalCalYear: now.getFullYear(),
+    personalCalMonth: now.getMonth(),
+    personalCalSelectedDate: fmtDateKey(now),
+    personalCalEvents: [],
+    personalCalSource: "",
+    personalCalUpdatedAt: "",
+    personalCalLoading: false,
+    adminSlotScope: "weekday",
+    adminSlotDate: fmtDateKey(now),
+    adminCalYear: now.getFullYear(),
+    adminCalMonth: now.getMonth(),
+    rescheduleTarget: null,
+    rescheduleDate: null,
+    rescheduleTime: null
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+  }
+
+  function openModal(html) {
+    document.getElementById("modalSheet").innerHTML = html;
+    document.getElementById("modalBackdrop").classList.remove("hidden");
+  }
+
+  function closeModal() {
+    document.getElementById("modalBackdrop").classList.add("hidden");
+    document.getElementById("modalSheet").innerHTML = "";
+  }
+
+  document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+    if (e.target.id === "modalBackdrop") closeModal();
+  });
+
+  function applyShopBrand() {
+    const shop = getShop();
+    applyAccentColor(shop.accentColor);
+    document.getElementById("headerShopKo").textContent = shop.nameKo;
+    renderPinnedBanner();
+    document.getElementById("headerShopEn").textContent = shop.nameEn;
+    document.getElementById("heroTitle").textContent = shop.heroTitle;
+    document.getElementById("heroSub").textContent = shop.heroSub;
+    document.title = shop.nameKo + " 예약하기";
+  }
+
+  function switchView(view) {
+    state.view = view;
+    if (view !== "admin") {
+      state.adminAuthed = false;
+      try { sessionStorage.removeItem(STORAGE_PREFIX + "admin_ok"); } catch (_) {}
+    }
+    const views = ["viewBooking", "viewReview", "viewComplete", "viewLookup", "viewAdminLogin", "viewAdmin"];
+    views.forEach((id) => document.getElementById(id).classList.add("hidden"));
+
+    const sticky = document.getElementById("stickyBar");
+    const shell = document.getElementById("mainShell");
+
+    if (view === "booking") {
+      document.getElementById("viewBooking").classList.remove("hidden");
+      sticky.classList.add("hidden");
+      shell.classList.add("no-sticky");
+      renderCalendar();
+      renderTimeSlots();
+      renderMenus();
+      updateStickyBar();
+    } else {
+      sticky.classList.add("hidden");
+      shell.classList.add("no-sticky");
+      if (view === "review") {
+        document.getElementById("viewReview").classList.remove("hidden");
+        renderReview();
+      } else if (view === "complete") {
+        document.getElementById("viewComplete").classList.remove("hidden");
+        renderComplete();
+      } else if (view === "lookup") {
+        document.getElementById("viewLookup").classList.remove("hidden");
+        renderLookupResults();
+      } else if (view === "adminLogin") {
+        document.getElementById("viewAdminLogin").classList.remove("hidden");
+        document.getElementById("adminLoginError").classList.add("hidden");
+        document.getElementById("adminPinInput").value = "";
+      } else if (view === "admin") {
+        document.getElementById("viewAdmin").classList.remove("hidden");
+        renderAdmin();
+      }
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Calendar renderer (reusable for booking & reschedule)
+  function buildCalendarHtml(year, month, selectedDate, schedule, mode) {
+    const first = new Date(year, month, 1);
+    const startWeekday = first.getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = todayLocal();
+    const todayKey = fmtDateKey(today);
+
+    let cells = "";
+    // Previous month filler
+    const prevLastDay = new Date(year, month, 0).getDate();
+    for (let i = startWeekday - 1; i >= 0; i--) {
+      cells += `<button type="button" class="cal-day other-month" disabled>${prevLastDay - i}</button>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const d = new Date(year, month, day);
+      const key = fmtDateKey(d);
+      const dow = d.getDay();
+      const disabled = mode === "admin" ? false : isDateDisabled(d, schedule);
+      const isBlocked = schedule.blockedDates.includes(key);
+      const isWeekdayOff = schedule.closedWeekdays.includes(dow);
+      const isSelected = selectedDate === key;
+      const isToday = key === todayKey;
+
+      const classes = ["cal-day"];
+      if (dow === 0) classes.push("sun");
+      if (dow === 6) classes.push("sat");
+      if (isSelected) classes.push("selected");
+      if (isToday) classes.push("today");
+      if (mode === "admin" && (isBlocked || isWeekdayOff)) {
+        classes.push("admin-off");
+      }
+
+      const style = mode === "admin" && isBlocked
+        ? 'style="background:var(--danger-soft);color:var(--danger);border-color:var(--danger);"'
+        : (mode === "admin" && isWeekdayOff ? 'style="opacity:0.42;"' : "");
+
+      cells += `<button type="button" class="${classes.join(" ")}" data-cal-day="${key}" ${disabled ? "disabled" : ""} ${style}>${day}</button>`;
+    }
+
+    const totalCells = startWeekday + daysInMonth;
+    const trailing = (7 - (totalCells % 7)) % 7;
+    for (let i = 1; i <= trailing; i++) {
+      cells += `<button type="button" class="cal-day other-month" disabled>${i}</button>`;
+    }
+
+    const legend = mode === "admin"
+      ? `<div class="cal-legend">
+           <span class="legend-item"><span class="dot" style="background:var(--danger);"></span>임시 휴무</span>
+           <span class="legend-item"><span class="dot dot-disabled"></span>정기 휴무</span>
+         </div>`
+      : `<div class="cal-legend">
+           <span class="legend-item"><span class="dot dot-selected"></span>선택</span>
+           <span class="legend-item"><span class="dot dot-disabled"></span>예약 불가</span>
+         </div>`;
+
+    const pill = mode !== "admin" && selectedDate
+      ? `<span class="selected-date-pill">선택: ${fmtDateKo(selectedDate)}</span>`
+      : "";
+
+    return `
+      <div class="cal-nav">
+        <button type="button" class="cal-arrow" data-cal-move="-1" aria-label="이전 달">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="cal-month">${year}년 ${month + 1}월</div>
+        <button type="button" class="cal-arrow" data-cal-move="1" aria-label="다음 달">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="cal-weekdays">
+        <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+      </div>
+      <div class="cal-grid">${cells}</div>
+      <div class="cal-footer">${legend}${pill}</div>
+    `;
+  }
+
+  function renderCalendar() {
+    const wrap = document.getElementById("bookingCalendar");
+    const schedule = getSchedule();
+    wrap.innerHTML = buildCalendarHtml(state.calYear, state.calMonth, state.selectedDate, schedule, "booking");
+
+    wrap.querySelectorAll("[data-cal-move]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = Number(btn.getAttribute("data-cal-move"));
+        const d = new Date(state.calYear, state.calMonth + delta, 1);
+        state.calYear = d.getFullYear();
+        state.calMonth = d.getMonth();
+        renderCalendar();
+      });
+    });
+
+    wrap.querySelectorAll("[data-cal-day]").forEach((btn) => {
+      if (btn.disabled) return;
+      btn.addEventListener("click", () => {
+        state.selectedDate = btn.getAttribute("data-cal-day");
+        state.selectedTime = null;
+        renderCalendar();
+        renderTimeSlots();
+        updateStickyBar();
+      });
+    });
+  }
+
+  function renderTimeSlots() {
+    const wrap = document.getElementById("timeSlotWrap");
+    const hint = document.getElementById("timeHint");
+    if (!state.selectedDate) {
+      hint.textContent = "날짜를 먼저 선택해 주세요";
+      wrap.innerHTML = `<p class="time-empty">먼저 날짜를 선택해 주세요.</p>`;
+      return;
+    }
+
+    sweepExpiredReservations();
+    const schedule = getSchedule();
+    const shop = getShop();
+    const extraSlotSet = new Set((schedule.extraSlots || []));
+    const slots = getSlotsForDate(state.selectedDate, schedule).filter((t) => !extraSlotSet.has(t));
+    hint.textContent = fmtDateKo(state.selectedDate);
+    const html = slots.map((slot) => {
+      const booked = isDateBookedSlot(state.selectedDate, slot, null);
+      const past = isSlotPastCutoff(state.selectedDate, slot, schedule);
+      const disabled = booked || past;
+      const selected = state.selectedTime === slot && !disabled;
+      return `<button type="button" class="time-btn ${selected ? "selected" : ""}" data-time="${slot}" ${disabled ? "disabled" : ""}>${slot}${past && !booked ? "" : ""}</button>`;
+    }).join("");
+
+    const extraSlots = getExtraSlotsForDate(state.selectedDate, schedule);
+    const extraAllowed = shop.extraSlotEnabled && !(schedule.extraDisabledDates || []).includes(state.selectedDate) && extraSlots.length > 0;
+    const extraOpen = state.extraExpanded || state.selectedTime === "__EXTRA__";
+    const extraHtml = extraAllowed ? `
+      <div style="margin-top:12px;">
+        <button type="button" class="secondary-btn full" id="extraSlotBtn" style="width:100%;min-height:44px;font-size:13.5px;${extraOpen ? "border-color:var(--accent);background:var(--accent-soft);color:var(--accent-dark);" : ""}">
+          ${escapeHtml(shop.extraSlotLabel || "그 외 시간 예약 요청")} ${extraOpen ? "▲" : "▼"}
+        </button>
+        ${extraOpen ? `
+          <div style="margin-top:10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);">
+            <div class="time-grid">
+              ${extraSlots.map((slot) => {
+                const booked = isDateBookedSlot(state.selectedDate, slot, null);
+                const past = isSlotPastCutoff(state.selectedDate, slot, schedule);
+                const disabled = booked || past;
+                const sel = state.selectedTime === "__EXTRA__" && state.extraSelectedTime === slot && !disabled;
+                return `<button type="button" class="time-btn ${sel ? "selected" : ""}" data-extra-time="${slot}" ${disabled ? "disabled" : ""}>${slot}</button>`;
+              }).join("")}
+            </div>
+            <input class="input" id="extraTimeInput" type="text" placeholder="추가 요청 메모 (선택)" value="${escapeHtml(state.customTimeText || "")}" style="margin-top:8px;min-height:40px;font-size:13px;">
+          </div>
+        ` : ""}
+      </div>
+    ` : "";
+
+    wrap.innerHTML = (slots.length > 0 ? `<div class="time-grid">${html}</div>` : `<p class="time-empty">기본 열린 예약 시간이 없어요.</p>`) + extraHtml;
+    wrap.querySelectorAll("[data-time]").forEach((btn) => {
+      if (btn.disabled) return;
+      btn.addEventListener("click", () => {
+        state.selectedTime = btn.getAttribute("data-time");
+        state.extraExpanded = false;
+        state.extraSelectedTime = null;
+        renderTimeSlots();
+        updateStickyBar();
+      });
+    });
+    const extraBtn = document.getElementById("extraSlotBtn");
+    if (extraBtn) {
+      extraBtn.addEventListener("click", () => {
+        state.extraExpanded = !extraOpen;
+        if (!state.extraExpanded && state.selectedTime === "__EXTRA__") {
+          state.selectedTime = null;
+          state.extraSelectedTime = null;
+        }
+        renderTimeSlots();
+        updateStickyBar();
+      });
+    }
+    wrap.querySelectorAll("[data-extra-time]").forEach((btn) => {
+      if (btn.disabled) return;
+      btn.addEventListener("click", () => {
+        state.selectedTime = "__EXTRA__";
+        state.extraExpanded = true;
+        state.extraSelectedTime = btn.getAttribute("data-extra-time");
+        renderTimeSlots();
+        updateStickyBar();
+      });
+    });
+    const extraInp = document.getElementById("extraTimeInput");
+    if (extraInp) {
+      extraInp.addEventListener("input", () => {
+        state.customTimeText = extraInp.value;
+      });
+    }
+  }
+
+  function renderMenus() {
+    const wrap = document.getElementById("menuList");
+    wrap.innerHTML = getMenus().map((m) => {
+      const selected = state.selectedMenus.includes(m.id);
+      return `
+        <button type="button" class="menu-item ${selected ? "selected" : ""}" data-menu-id="${m.id}">
+          <div class="menu-left">
+            <span class="menu-check" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <div class="menu-info">
+              <div class="menu-name">${escapeHtml(m.name)}</div>
+              ${m.desc ? `<div class="menu-desc">${escapeHtml(m.desc)}</div>` : ""}
+            </div>
+          </div>
+          ${m.priceText ? `<div class="menu-price ${m.inquiry ? "inquiry" : ""}">${escapeHtml(m.priceText)}</div>` : ""}
+        </button>
+      `;
+    }).join("");
+
+    wrap.querySelectorAll("[data-menu-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-menu-id");
+        if (state.selectedMenus.includes(id)) {
+          state.selectedMenus = state.selectedMenus.filter((x) => x !== id);
+        } else {
+          state.selectedMenus = [...state.selectedMenus, id];
+        }
+        renderMenus();
+        updateStickyBar();
+      });
+    });
+  }
+
+  function updateStickyBar() {
+    const label = document.getElementById("stickyLabel");
+    const total = document.getElementById("stickyTotal");
+    if (!label && !total) return;
+    const count = state.selectedMenus.length;
+
+    if (count === 0) {
+      if (label) {
+        label.textContent = state.selectedDate && state.selectedTime
+          ? `${fmtDateKo(state.selectedDate)} ${state.selectedTime}`
+          : "시술 메뉴를 선택해 주세요";
+      }
+      if (total) total.textContent = "";
+    } else {
+      const names = state.selectedMenus.map((id) => getMenus().find((m) => m.id === id)?.name).filter(Boolean);
+      if (label) label.textContent = names.length === 1 ? names[0] : `${names[0]} 외 ${names.length - 1}건`;
+      if (total) total.textContent = "";
+    }
+  }
+
+  // Input listeners
+  const custPhoneEl = document.getElementById("custPhone");
+  custPhoneEl.addEventListener("input", () => {
+    custPhoneEl.value = formatPhone(custPhoneEl.value);
+  });
+
+  const lookupNameEl = document.getElementById("lookupName");
+  const lookupPhoneEl = document.getElementById("lookupPhone");
+  const lookupBtnEl = document.getElementById("lookupSubmitBtn");
+
+  function syncLookupBtn() {
+    lookupBtnEl.disabled = !(lookupNameEl.value.trim() && phoneDigits(lookupPhoneEl.value).length >= 10);
+  }
+  lookupNameEl.addEventListener("input", syncLookupBtn);
+  lookupPhoneEl.addEventListener("input", () => {
+    lookupPhoneEl.value = formatPhone(lookupPhoneEl.value);
+    syncLookupBtn();
+  });
+
+  // Submit booking
+  document.getElementById("submitBookingBtn").addEventListener("click", () => {
+    const name = document.getElementById("custName").value.trim();
+    const phone = formatPhone(document.getElementById("custPhone").value);
+    const digits = phoneDigits(phone);
+
+    if (!name) {
+      showToast("예약자 성함을 입력해 주세요.");
+      document.getElementById("custName").focus();
+      return;
+    }
+    if (digits.length < 10) {
+      showToast("휴대폰 번호를 정확히 입력해 주세요.");
+      document.getElementById("custPhone").focus();
+      return;
+    }
+    if (!state.selectedDate) {
+      showToast("예약 날짜를 선택해 주세요.");
+      return;
+    }
+    if (!state.selectedTime) {
+      showToast("예약 시간을 선택해 주세요.");
+      return;
+    }
+    if (state.selectedMenus.length === 0) {
+      showToast("시술 메뉴를 1개 이상 선택해 주세요.");
+      return;
+    }
+    const extraSelected = state.selectedTime === "__EXTRA__";
+    const extraTimePick = state.extraSelectedTime;
+    const customTimeClean = String(state.customTimeText || "").trim();
+    if (extraSelected && !extraTimePick) {
+      showToast("그 외 시간 중에서 원하시는 시간을 선택해 주세요.");
+      return;
+    }
+    if (extraSelected && (isDateBookedSlot(state.selectedDate, extraTimePick, null) || isSlotPastCutoff(state.selectedDate, extraTimePick, getSchedule()))) {
+      showToast("이미 마감된 시간이에요. 다른 시간을 골라 주세요.");
+      state.extraSelectedTime = null;
+      renderTimeSlots();
+      return;
+    }
+    if (!extraSelected && (isDateBookedSlot(state.selectedDate, state.selectedTime, null) || isSlotPastCutoff(state.selectedDate, state.selectedTime, getSchedule()))) {
+      showToast("이미 마감된 시간이에요. 다른 시간을 골라 주세요.");
+      state.selectedTime = null;
+      renderTimeSlots();
+      return;
+    }
+
+    const shop = getShop();
+    const menus = getMenus();
+    const id = "GS" + String(Date.now()).slice(-6);
+    const menuItems = state.selectedMenus.map((mid) => {
+      const m = menus.find((x) => x.id === mid);
+      return m ? { id: m.id, name: m.name, priceText: m.priceText, price: m.price } : null;
+    }).filter(Boolean);
+
+    const hasDuo = state.selectedMenus.some((mid) => {
+      const m = menus.find((x) => x.id === mid);
+      return m && (m.isDeposit || m.id === "m8");
+    });
+
+    state.pendingDraft = {
+      id,
+      name,
+      phone,
+      date: state.selectedDate,
+      time: extraSelected ? (customTimeClean ? `${extraTimePick} (그 외 · ${customTimeClean})` : `${extraTimePick}`) : state.selectedTime,
+      isExtraRequest: extraSelected,
+      menus: menuItems,
+      totalText: totalText(state.selectedMenus),
+      depositText: hasDuo ? (shop.depositDuoText || "4만원 (1인 2만원)") : (shop.depositAmountText || "2만원"),
+      status: "pending",
+      createdAt: Date.now()
+    };
+    state.consentPolicy = false;
+    state.consentDeposit = false;
+    state.policyAnswer = "";
+    state.depositAnswer = "";
+    state.customerNote = "";
+
+    switchView("review");
+  });
+
+  document.getElementById("reviewBackBtn").addEventListener("click", () => switchView("booking"));
+
+  function isReviewReady() {
+    return state.consentPolicy && state.consentDeposit;
+  }
+
+  function renderReview() {
+    const r = state.pendingDraft;
+    const shop = getShop();
+    if (!r) {
+      switchView("booking");
+      return;
+    }
+    const menuNames = r.menus.map((m) => m.name).join(", ");
+    const acctText = shop.depositAccount || "3333-16-4951663";
+    const bankName = shop.depositBank || "카카오뱅크";
+    const ownerName = shop.depositOwner || "송의진";
+    const ready = isReviewReady();
+
+    document.getElementById("reviewContent").innerHTML = `
+      <div class="review-hero">
+        <div class="review-check-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M8.5 12.2l2.3 2.3 4.7-4.8"/>
+          </svg>
+        </div>
+        <h1 class="page-title">예약 정보를 확인해 주세요</h1>
+        <p class="page-sub" style="margin-bottom:10px;">아래 안내를 읽고 확인 후 신청을 완료해 주세요.</p>
+      </div>
+
+      <div class="review-stack">
+        <div class="card">
+          <div class="policy-head" style="font-size:14px;color:var(--ink-muted);margin-bottom:14px;">예약 정보</div>
+          <div class="receipt-list" style="margin:0;border:0;padding:0;gap:10px;">
+            <div class="receipt-row"><span class="receipt-key">예약자</span><span class="receipt-val">${escapeHtml(r.name)}</span></div>
+            <div class="receipt-row"><span class="receipt-key">연락처</span><span class="receipt-val">${escapeHtml(r.phone)}</span></div>
+            <div class="receipt-row"><span class="receipt-key">날짜</span><span class="receipt-val">${fmtDateKo(r.date)}</span></div>
+            <div class="receipt-row"><span class="receipt-key">시간</span><span class="receipt-val">${escapeHtml(r.time)}</span></div>
+            <div class="receipt-row"><span class="receipt-key">시술 메뉴</span><span class="receipt-val">${escapeHtml(menuNames)}</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="policy-head">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>
+            예약금 입금 안내
+          </h2>
+          <ul class="policy-bullets">
+            <li>• 예약금 : <strong>${escapeHtml(r.depositText)}</strong></li>
+            <li>• ${escapeHtml(bankName)} <span style="font-variant-numeric:tabular-nums;font-weight:600;user-select:all;-webkit-user-select:all;">${escapeHtml(acctText)}</span></li>
+            <li>• 예금주: ${escapeHtml(ownerName)}</li>
+          </ul>
+          ${shop.depositNote ? `<p class="policy-note" style="white-space:pre-line;">${escapeHtml(shop.depositNote)}</p>` : ""}
+        </div>
+
+        <div class="card">
+          <h2 class="policy-head">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            예약 변경 · 취소 안내
+          </h2>
+          <p class="policy-text" style="white-space:pre-line;">${escapeHtml(shop.changePolicyText)}</p>
+        </div>
+
+        <div class="card">
+          <h2 class="policy-head danger">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+            노쇼(No-show) 규정
+          </h2>
+          <p class="policy-text" style="white-space:pre-line;">${escapeHtml(shop.noshowPolicyText)}</p>
+        </div>
+
+        <div class="card">
+          <h2 class="policy-head">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            안내 확인 (필수)
+          </h2>
+          <button type="button" class="consent-row ${state.consentPolicy ? "checked" : ""}" id="consentPolicyBtn" aria-pressed="${state.consentPolicy}">
+            <span class="consent-box" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <span class="consent-label">위 예약금 및 변경/취소/노쇼 안내 사항을<br>모두 읽고 확인했습니다.</span>
+          </button>
+
+          <div class="consent-divider"></div>
+
+          <h2 class="policy-head">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>
+            예약금 입금 확인 (필수)
+          </h2>
+          <button type="button" class="consent-row ${state.consentDeposit ? "checked" : ""}" id="consentDepositBtn" aria-pressed="${state.consentDeposit}">
+            <span class="consent-box" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <span class="consent-label">예약금 입금을 완료했거나, 입금 예정임을<br>확인했습니다.</span>
+          </button>
+
+          <div class="consent-divider"></div>
+
+          <div class="field" style="margin-bottom:4px;">
+            <label class="field-label" for="customerNoteInput">추가 메모 (선택)</label>
+            <input class="input" id="customerNoteInput" type="text" placeholder="전달할 내용이 있다면 적어주세요" value="${escapeHtml(state.customerNote)}">
+          </div>
+
+          <button type="button" class="primary-btn full" id="finalSubmitBtn" style="margin-top:16px;" ${ready ? "" : "disabled"}>예약 신청 완료하기</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("consentPolicyBtn").addEventListener("click", () => {
+      state.consentPolicy = !state.consentPolicy;
+      syncReviewConsents();
+    });
+
+    document.getElementById("consentDepositBtn").addEventListener("click", () => {
+      state.consentDeposit = !state.consentDeposit;
+      syncReviewConsents();
+    });
+
+    document.getElementById("customerNoteInput").addEventListener("input", (e) => {
+      state.customerNote = e.target.value;
+    });
+
+    document.getElementById("finalSubmitBtn").addEventListener("click", () => {
+      if (!isReviewReady()) return;
+      if (!r.isExtraRequest && isDateBookedSlot(r.date, r.time, null)) {
+        showToast("방금 마감된 시간이에요. 다른 시간을 골라 주세요.");
+        state.selectedTime = null;
+        switchView("booking");
+        return;
+      }
+      r.policyRead = true;
+      r.policyAnswer = state.policyAnswer.trim();
+      r.depositAnswer = state.depositAnswer.trim();
+      r.customerNote = state.customerNote.trim();
+      r.readAt = Date.now();
+      // 접수 후 15분 지나도록 원장님 확인 전이면 '확인중'(보류)으로 전환 (미입금 자동취소 타이머는 [승인] 후 시작)
+      r.autoCancelAt = null;
+      r.holdAtTarget = Date.now() + 15 * 60000;
+      saveReservation(r);
+      state.lastReservation = r;
+      state.pendingDraft = null;
+      state.selectedTime = null;
+      state.extraExpanded = false;
+      state.extraSelectedTime = null;
+      state.customTimeText = "";
+      state.selectedMenus = [];
+      state.consentPolicy = false;
+      state.consentDeposit = false;
+      state.policyAnswer = "";
+      state.depositAnswer = "";
+      state.customerNote = "";
+      switchView("complete");
+    });
+  }
+
+  function syncReviewConsents() {
+    const pBtn = document.getElementById("consentPolicyBtn");
+    const dBtn = document.getElementById("consentDepositBtn");
+    const subBtn = document.getElementById("finalSubmitBtn");
+    if (pBtn) {
+      pBtn.classList.toggle("checked", state.consentPolicy);
+      pBtn.setAttribute("aria-pressed", String(state.consentPolicy));
+    }
+    if (dBtn) {
+      dBtn.classList.toggle("checked", state.consentDeposit);
+      dBtn.setAttribute("aria-pressed", String(state.consentDeposit));
+    }
+    if (subBtn) {
+      subBtn.disabled = !isReviewReady();
+    }
+  }
+
+  function renderComplete() {
+    const r = state.lastReservation;
+    const shop = getShop();
+    if (!r) {
+      switchView("booking");
+      return;
+    }
+    const menuNames = r.menus.map((m) => m.name).join(", ");
+    const timeoutMin = Math.max(0, Number(shop.depositTimeoutMin) || 0);
+    document.getElementById("completeContent").innerHTML = `
+      <div class="review-hero">
+        <div class="review-check-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M8.5 12.2l2.3 2.3 4.7-4.8"/>
+          </svg>
+        </div>
+        <h1 class="page-title">예약 신청이 완료되었습니다</h1>
+        <p class="page-sub" style="margin-bottom:10px;">원장님께서 예약을 승인하면 확정됩니다.</p>
+      </div>
+
+      <div class="review-stack">
+        <div class="card">
+          <div class="policy-head" style="font-size:14px;color:var(--ink-muted);margin-bottom:14px;">신청하신 예약</div>
+          <div class="receipt-list" style="margin:0;border:0;padding:0;gap:10px;">
+            <div class="receipt-row"><span class="receipt-key">예약자</span><span class="receipt-val">${escapeHtml(r.name)}</span></div>
+            <div class="receipt-row"><span class="receipt-key">연락처</span><span class="receipt-val">${escapeHtml(r.phone)}</span></div>
+            <div class="receipt-row"><span class="receipt-key">날짜</span><span class="receipt-val">${fmtDateKo(r.date)}</span></div>
+            <div class="receipt-row"><span class="receipt-key">시간</span><span class="receipt-val">${escapeHtml(r.time)}</span></div>
+            <div class="receipt-row"><span class="receipt-key">시술 메뉴</span><span class="receipt-val">${escapeHtml(menuNames)}</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink-muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <div>
+              <h2 class="policy-head" style="margin:0 0 6px;font-size:14.5px;">승인 대기 중</h2>
+              <p class="policy-text" style="font-size:13.5px;">원장님께서 예약 내역과 입금 상태를 확인 후 승인합니다.<br>승인 전까지는 예약이 확정되지 않으며, 예약 확인<br>화면에서 진행 상태를 조회하실 수 있습니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="deposit-bank-card">
+          <h2 class="deposit-bank-title">예약금 입금 계좌</h2>
+          <p class="deposit-bank-text">${escapeHtml(shop.depositBank || "카카오뱅크")} <span style="user-select:all;-webkit-user-select:all;">${escapeHtml(shop.depositAccount || "3333-16-4951663")}</span> (예금주: ${escapeHtml(shop.depositOwner || "송의진")})</p>
+        </div>
+
+        <button type="button" class="home-outline-btn" id="completeHomeBtn" style="margin-top:4px;">처음으로 돌아가기</button>
+      </div>
+    `;
+    document.getElementById("completeHomeBtn").addEventListener("click", () => switchView("booking"));
+  }
+
+  // Lookup
+  lookupBtnEl.addEventListener("click", () => {
+    sweepExpiredReservations();
+    state.lookupQueried = true;
+    renderLookupResults();
+  });
+
+  const PAY_METHODS = [
+    ["bank", "계좌이체"],
+    ["card", "카드"],
+    ["cash", "현금"],
+    ["siru", "시루"]
+  ];
+
+  function parseDepositWon(r) {
+    const t = String(r.depositText || "").replace(/,/g, "");
+    const manMatch = t.match(/(\d+(?:\.\d+)?)\s*만/);
+    if (manMatch) return Math.round(Number(manMatch[1]) * 10000);
+    const numMatch = t.match(/(\d+)/);
+    if (numMatch) {
+      const n = Number(numMatch[1]);
+      return n >= 1000 ? n : n * 10000;
+    }
+    return 20000;
+  }
+
+  function calcPayBreakdown(r) {
+    const total = sumReservationPrice(r);
+    const fullPrepaid = Boolean(r.fullPrepaid);
+    const refunded = !fullPrepaid && Boolean(r.depositRefunded);
+    const method = r.payMethod || "";
+    const rawDep = parseDepositWon(r);
+    const deposit = fullPrepaid ? total : refunded ? 0 : Math.min(total, rawDep);
+    const balance = Math.max(0, total - deposit);
+    return { total, deposit, balance, method, refunded, fullPrepaid };
+  }
+
+  function renderPayMethodBox(r) {
+    const b = calcPayBreakdown(r);
+    const label = b.fullPrepaid
+      ? `전액 미리 입금 완료 (${fmtWon(b.total)} · 계좌이체)`
+      : b.refunded
+        ? `전액 결제 수단 (${fmtWon(b.total)})`
+        : `나머지 결제 수단 (예약금 ${fmtWon(b.deposit)} 제외 · ${fmtWon(b.balance)})`;
+    return `
+      <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);">
+        <div style="font-size:12px;font-weight:600;color:var(--ink-muted);margin-bottom:6px;">${label}</div>
+        ${b.fullPrepaid ? "" : `
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${PAY_METHODS.map(([k, lbl]) => `
+              <button type="button" class="toggle-chip ${b.method === k ? "on" : ""}" data-pay-res="${r.id}" data-pay-method="${k}" style="min-height:32px;font-size:12px;padding:0 10px;">${lbl}</button>
+            `).join("")}
+          </div>
+        `}
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+          <button type="button" class="toggle-chip ${b.fullPrepaid ? "on" : ""}" data-pay-prepaid="${r.id}" style="min-height:30px;font-size:11.5px;padding:0 10px;">
+            ${b.fullPrepaid ? "✓ 전액 미리 입금됨" : "전액 미리 입금"}
+          </button>
+          <button type="button" class="toggle-chip ${b.refunded ? "on" : ""}" data-pay-refund="${r.id}" style="min-height:30px;font-size:11.5px;padding:0 10px;">
+            ${b.refunded ? "✓ 예약금 취소·전환됨" : "예약금 취소·전환"}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindPayMethodEvents(container) {
+    container.querySelectorAll("[data-pay-res]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-pay-res");
+        const m = btn.getAttribute("data-pay-method");
+        const r = readJson(KEY_RES_ITEM(id), null);
+        if (!r) return;
+        r.payMethod = r.payMethod === m ? "" : m;
+        saveReservation(r);
+        renderAdminReservations();
+      });
+    });
+    container.querySelectorAll("[data-pay-prepaid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-pay-prepaid");
+        const r = readJson(KEY_RES_ITEM(id), null);
+        if (!r) return;
+        r.fullPrepaid = !r.fullPrepaid;
+        if (r.fullPrepaid) r.depositRefunded = false;
+        saveReservation(r);
+        renderAdminReservations();
+      });
+    });
+    container.querySelectorAll("[data-pay-refund]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-pay-refund");
+        const r = readJson(KEY_RES_ITEM(id), null);
+        if (!r) return;
+        r.depositRefunded = !r.depositRefunded;
+        if (r.depositRefunded) r.fullPrepaid = false;
+        saveReservation(r);
+        renderAdminReservations();
+      });
+    });
+  }
+
+  function statusBadgeHtml(status, cancelReason) {
+    if (status === "confirmed") return `<span class="status-badge status-confirmed">예약 확정</span>`;
+    if (status === "approved_unpaid") return `<span class="status-badge status-pending" style="background:#FFF3E6;color:#8A4A12;border:1px solid #F0D2B2;">미입금</span>`;
+    if (status === "on_hold") return `<span class="status-badge status-pending" style="background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;">확인중</span>`;
+    if (status === "cancelled") {
+      if (cancelReason === "noshow") return `<span class="status-badge status-cancelled">(노쇼) 예약자동취소</span>`;
+      if (cancelReason === "auto_timeout") return `<span class="status-badge status-cancelled">예약금 미입금취소</span>`;
+      if (cancelReason === "customer") return `<span class="status-badge status-cancelled">고객 취소</span>`;
+      return `<span class="status-badge status-cancelled">취소됨</span>`;
+    }
+    return `<span class="status-badge status-pending">접수됨</span>`;
+  }
+
+  function daysUntilDate(dateStr) {
+    const t = todayLocal().getTime();
+    const d = parseDateKey(dateStr).getTime();
+    return Math.round((d - t) / 86400000);
+  }
+
+  function remainingMinText(autoCancelAt) {
+    if (!autoCancelAt) return "";
+    const diffMs = autoCancelAt - Date.now();
+    if (diffMs <= 0) return "만료됨";
+    const mins = Math.ceil(diffMs / 60000);
+    return `${mins}분 뒤 자동 취소`;
+  }
+
+  function renderLookupResults() {
+    sweepExpiredReservations();
+    const wrap = document.getElementById("lookupResults");
+    if (!state.lookupQueried) {
+      wrap.innerHTML = "";
+      return;
+    }
+    const shop = getShop();
+    const name = lookupNameEl.value.trim();
+    const digits = phoneDigits(lookupPhoneEl.value);
+    const matches = getAllReservations().filter((r) =>
+      r.name.trim() === name && phoneDigits(r.phone) === digits
+    );
+
+    if (matches.length === 0) {
+      wrap.innerHTML = `
+        <div class="card" style="margin-top:16px;text-align:center;color:var(--ink-muted);font-size:14px;">
+          일치하는 예약 내역이 없어요.<br>성함과 휴대폰 번호를 다시 확인해 주세요.
+        </div>`;
+      return;
+    }
+
+    wrap.innerHTML = `<div class="res-list">` + matches.map((r) => {
+      const quotaUsed = hasUsedMonthlyQuota(r.phone);
+      const daysLeft = daysUntilDate(r.date);
+      const pastCutoff = r.status !== "cancelled" && daysLeft < 3;
+      const canModify = r.status !== "cancelled" && !pastCutoff && !quotaUsed;
+      const showBank = r.status === "pending" || r.status === "approved_unpaid" || r.status === "on_hold";
+      const cdText = r.status === "approved_unpaid" && r.autoCancelAt ? fmtCountdown(r.autoCancelAt) : "";
+      return `
+      <div class="res-card">
+        <div class="res-head" style="justify-content:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          ${statusBadgeHtml(r.status, r.cancelReason)}
+          ${r.policyRead && r.status === "on_hold" ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--ink-muted);"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>안내 확인 완료</span>` : ""}
+          ${cdText ? `<span data-live-cd="${r.autoCancelAt}" style="font-size:12.5px;font-weight:700;color:#9A3412;font-variant-numeric:tabular-nums;">${cdText} 남음</span>` : ""}
+        </div>
+        <div class="receipt-list" style="margin:0;border:0;padding:0;gap:10px;">
+          <div class="receipt-row"><span class="receipt-key">예약자</span><span class="receipt-val">${escapeHtml(r.name)}</span></div>
+          <div class="receipt-row"><span class="receipt-key">연락처</span><span class="receipt-val">${escapeHtml(r.phone)}</span></div>
+          <div class="receipt-row"><span class="receipt-key">날짜</span><span class="receipt-val">${fmtDateKo(r.date)}</span></div>
+          <div class="receipt-row"><span class="receipt-key">시간</span><span class="receipt-val">${escapeHtml(r.time)}</span></div>
+          <div class="receipt-row"><span class="receipt-key">시술</span><span class="receipt-val">${escapeHtml(r.menus.map((m) => m.name).join(", "))}</span></div>
+        </div>
+        ${showBank ? `
+          <div style="margin-top:16px;padding:13px 15px;border-radius:12px;background:#FFF7ED;border:1px solid #FFEDD5;">
+            <div style="font-size:13px;font-weight:700;color:#9A3412;margin-bottom:4px;">예약금 입금 계좌</div>
+            <div style="font-size:13.5px;font-weight:500;color:#7C2D12;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all;">${escapeHtml(shop.depositBank || "카카오뱅크")} ${escapeHtml(shop.depositAccount || "3333-16-4951663")} (예금주: ${escapeHtml(shop.depositOwner || "송의진")})</div>
+          </div>` : ""}
+        ${pastCutoff ? `
+          <div style="margin-top:14px;display:flex;align-items:flex-start;gap:8px;padding:11px 13px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:13px;color:var(--ink-muted);line-height:1.5;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>예약일 3일 전이 지나 변경 및 취소 기한이 지났습니다.<br>변경·취소가 필요하시면 샵으로 문의해 주세요.</span>
+          </div>` : ""}
+        ${!pastCutoff && quotaUsed && r.status !== "cancelled" ? `
+          <div style="margin-top:14px;padding:11px 13px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:13px;color:var(--ink-muted);line-height:1.5;">
+            이번 달 변경·취소 횟수(1회)를 모두 사용하셨습니다.
+          </div>` : ""}
+        ${canModify ? `
+          <div class="res-actions" style="margin-top:16px;gap:10px;">
+            <button type="button" class="secondary-btn" data-reschedule="${r.id}" style="flex:1;min-height:46px;border-radius:12px;font-size:13.5px;border:1.5px solid var(--accent-line);color:var(--accent-dark);background:var(--bg-soft);">날짜/시간 변경 요청</button>
+            <button type="button" data-cancel="${r.id}" style="flex:1;min-height:46px;border-radius:12px;font-size:13.5px;font-weight:700;background:#EF4444;color:#FFFFFF;border:none;">× 예약 취소</button>
+          </div>` : ""}
+      </div>
+    `;
+    }).join("") + `</div>`;
+
+    wrap.querySelectorAll("[data-cancel]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-cancel");
+        const r = readJson(KEY_RES_ITEM(id), null);
+        if (!r) return;
+        openModal(`
+          <h3 class="modal-title">예약을 취소할까요?</h3>
+          <p class="modal-body">${fmtDateKo(r.date)} ${escapeHtml(r.time)} 예약을 취소하면 해당 시간대가 다시 열립니다.<br>(이번 달 변경·취소 1회가 사용됩니다.)</p>
+          <div class="modal-actions">
+            <button type="button" class="secondary-btn" id="modalCloseBtn">돌아가기</button>
+            <button type="button" class="danger-btn" id="modalConfirmCancelBtn">취소하기</button>
+          </div>
+        `);
+        document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+        document.getElementById("modalConfirmCancelBtn").addEventListener("click", () => {
+          r.status = "cancelled";
+          r.cancelReason = "customer";
+          r.cancelledAt = Date.now();
+          r.autoCancelAt = null;
+          markMonthlyQuotaUsed(r.phone);
+          saveReservation(r);
+          closeModal();
+          renderLookupResults();
+          showToast("예약이 취소됐어요.");
+        });
+      });
+    });
+
+    wrap.querySelectorAll("[data-reschedule]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-reschedule");
+        const r = readJson(KEY_RES_ITEM(id), null);
+        if (!r) return;
+        state.rescheduleTarget = r;
+        state.rescheduleDate = r.date;
+        state.rescheduleTime = r.time;
+        state.rescheduleByAdmin = false;
+        openRescheduleModal();
+      });
+    });
+  }
+
+  function openRescheduleModal() {
+    const r = state.rescheduleTarget;
+    if (!r) return;
+    const schedule = getSchedule();
+    const isAdmin = Boolean(state.rescheduleByAdmin);
+    const slots = getSlotsForDate(state.rescheduleDate, schedule);
+    const slotsHtml = slots.map((slot) => {
+      const booked = isDateBookedSlot(state.rescheduleDate, slot, r.id);
+      const past = !isAdmin && isSlotPastCutoff(state.rescheduleDate, slot, schedule);
+      const disabled = booked || past;
+      const sel = state.rescheduleTime === slot && !disabled;
+      return `<button type="button" class="time-btn ${sel ? "selected" : ""}" data-rs-time="${slot}" ${disabled ? "disabled" : ""}>${slot}</button>`;
+    }).join("");
+
+    openModal(`
+      <h3 class="modal-title">${isAdmin ? "관리자 일정 변경" : "일정 변경"}</h3>
+      <p class="modal-body" style="margin-bottom:12px;">${isAdmin ? "원하시는 날짜와 시간으로 바로 변경할 수 있어요." : "변경하실 날짜와 시간을 선택해 주세요. (월 1회 사용)"}</p>
+      <div class="field">
+        <label class="field-label" for="rsDateInput">날짜</label>
+        <input class="input" type="date" id="rsDateInput" value="${escapeHtml(state.rescheduleDate)}" ${isAdmin ? "" : `min="${fmtDateKey(todayLocal())}"`}>
+      </div>
+      <div class="field">
+        <label class="field-label">시간</label>
+        ${slots.length > 0 ? `<div class="time-grid">${slotsHtml}</div>` : `<p class="time-empty">열린 시간이 없어요.</p>`}
+        ${isAdmin ? `<input class="input" id="rsCustomTimeInput" type="text" placeholder="직접 입력 (예: 19:30)" style="margin-top:8px;" value="${escapeHtml(state.rescheduleTime || "")}">` : ""}
+      </div>
+      <div class="modal-actions" style="margin-top:18px;">
+        <button type="button" class="secondary-btn" id="modalCloseBtn">닫기</button>
+        <button type="button" class="primary-btn" id="modalSaveRsBtn">변경 저장</button>
+      </div>
+    `);
+
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+    document.getElementById("rsDateInput").addEventListener("change", (e) => {
+      if (e.target.value) {
+        state.rescheduleDate = e.target.value;
+        state.rescheduleTime = isAdmin ? state.rescheduleTime : null;
+        openRescheduleModal();
+      }
+    });
+    document.querySelectorAll("[data-rs-time]").forEach((btn) => {
+      if (btn.disabled) return;
+      btn.addEventListener("click", () => {
+        state.rescheduleTime = btn.getAttribute("data-rs-time");
+        openRescheduleModal();
+      });
+    });
+    const customInp = document.getElementById("rsCustomTimeInput");
+    if (customInp) {
+      customInp.addEventListener("input", (e) => {
+        state.rescheduleTime = e.target.value.trim();
+      });
+    }
+    document.getElementById("modalSaveRsBtn").addEventListener("click", () => {
+      if (!state.rescheduleDate || !state.rescheduleTime) {
+        showToast("날짜와 시간을 모두 선택해 주세요.");
+        return;
+      }
+      const d = parseDateKey(state.rescheduleDate);
+      if (!isAdmin && isDateDisabled(d, schedule)) {
+        showToast("휴무일이나 지난 날짜로는 변경할 수 없어요.");
+        return;
+      }
+      r.date = state.rescheduleDate;
+      r.time = state.rescheduleTime;
+      if (!isAdmin) markMonthlyQuotaUsed(r.phone);
+      saveReservation(r);
+      closeModal();
+      if (isAdmin) renderAdminReservations();
+      else renderLookupResults();
+      showToast("일정이 변경됐어요.");
+    });
+  }
+
+  // Admin Login
+  document.getElementById("adminLoginBtn").addEventListener("click", () => {
+    const val = document.getElementById("adminPinInput").value.trim();
+    const err = document.getElementById("adminLoginError");
+    if (val === getPin()) {
+      state.adminAuthed = true;
+      sessionStorage.setItem(STORAGE_PREFIX + "admin_ok", "1");
+      err.classList.add("hidden");
+      switchView("admin");
+    } else {
+      err.textContent = "비밀번호가 올바르지 않습니다.";
+      err.classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("adminPinInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") document.getElementById("adminLoginBtn").click();
+  });
+
+  document.getElementById("adminLogoutBtn").addEventListener("click", () => {
+    state.adminAuthed = false;
+    sessionStorage.removeItem(STORAGE_PREFIX + "admin_ok");
+    switchView("booking");
+  });
+
+  // Admin Dashboard
+  document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.adminTab = btn.getAttribute("data-admin-tab");
+      renderAdmin();
+    });
+  });
+
+  function renderAdmin() {
+    document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-admin-tab") === state.adminTab);
+    });
+    document.getElementById("adminTabReservations").classList.toggle("hidden", state.adminTab !== "reservations");
+    document.getElementById("adminTabPersonalCal").classList.toggle("hidden", state.adminTab !== "personalCal");
+    document.getElementById("adminTabSchedule").classList.toggle("hidden", state.adminTab !== "schedule");
+    document.getElementById("adminTabMenus").classList.toggle("hidden", state.adminTab !== "menus");
+    document.getElementById("adminTabNotices").classList.toggle("hidden", state.adminTab !== "notices");
+    document.getElementById("adminTabSettings").classList.toggle("hidden", state.adminTab !== "settings");
+    const syncBar = document.getElementById("adminCalSyncBar");
+    if (syncBar) syncBar.classList.toggle("hidden", state.adminTab !== "reservations" && state.adminTab !== "personalCal");
+
+    if (state.adminTab === "reservations") renderAdminReservations();
+    if (state.adminTab === "personalCal") {
+      renderAdminPersonalCal();
+      fetchPersonalCalendar();
+    }
+    if (state.adminTab === "schedule") renderAdminSchedule();
+    if (state.adminTab === "menus") renderAdminMenus();
+    if (state.adminTab === "notices") renderAdminNotices();
+    if (state.adminTab === "settings") renderAdminSettings();
+  }
+
+  function fetchPersonalCalendar() {
+    if (state.personalCalLoading) return;
+    state.personalCalLoading = true;
+    const y = state.personalCalYear;
+    const m = state.personalCalMonth + 1;
+    fetch(`api/personal-calendar?year=${y}&month=${m}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.ok) {
+          state.personalCalEvents = Array.isArray(data.events) ? data.events : [];
+          state.personalCalSource = data.source || "";
+          state.personalCalUpdatedAt = data.updated_at || "";
+        }
+      })
+      .catch(() => {
+        state.personalCalSource = "unavailable";
+      })
+      .finally(() => {
+        state.personalCalLoading = false;
+        if (state.view === "admin" && state.adminTab === "personalCal") {
+          renderAdminPersonalCal();
+        }
+      });
+  }
+
+  function pcalColorForName(name) {
+    const palette = [
+      { bg: "#DCFCE7", fg: "#166534" }, // soft green
+      { bg: "#FFEDD5", fg: "#9A3412" }, // soft orange
+      { bg: "#E0F2FE", fg: "#075985" }, // soft sky
+      { bg: "#FCE7F3", fg: "#9D174D" }, // soft pink
+      { bg: "#F3E8FF", fg: "#6B21A8" }, // soft purple
+      { bg: "#FEF9C3", fg: "#854D0E" }, // soft yellow
+      { bg: "#FEE2E2", fg: "#991B1B" }  // soft red
+    ];
+    const s = String(name || "기본");
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return palette[h % palette.length];
+  }
+
+  function eventCoversDate(ev, dateKey) {
+    const startKey = String(ev.start || "").slice(0, 10);
+    if (!startKey) return false;
+    let endKey = String(ev.end || "").slice(0, 10) || startKey;
+    if (ev.all_day && endKey > startKey) {
+      // Apple all-day end date is exclusive when midnight
+      const endTime = String(ev.end || "").slice(11, 16);
+      if (endTime === "00:00" || !endTime) {
+        const d = parseDateKey(endKey);
+        d.setDate(d.getDate() - 1);
+        endKey = fmtDateKey(d);
+      }
+    }
+    return dateKey >= startKey && dateKey <= endKey;
+  }
+
+  function openPersonalDayModal(dateKey, dayEvents) {
+    const bodyHtml = dayEvents.length === 0
+      ? `<p class="modal-body" style="margin:6px 0 0;">이 날짜에 등록된 개인 일정이 없어요.</p>`
+      : dayEvents.map((ev) => {
+          const col = pcalColorForName(ev.calendar);
+          const tText = ev.all_day ? "하루 종일" : `${String(ev.start || "").slice(11, 16)} ~ ${String(ev.end || "").slice(11, 16)}`;
+          return `
+            <div style="border-radius:12px;padding:11px 13px;background:${col.bg};color:${col.fg};margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong style="font-size:14px;">${escapeHtml(ev.title)}</strong>
+                ${ev.calendar ? `<span style="font-size:11px;font-weight:700;opacity:0.85;">${escapeHtml(ev.calendar)}</span>` : ""}
+              </div>
+              <div style="font-size:12.5px;margin-top:3px;opacity:0.9;">${escapeHtml(tText)}${ev.location ? ` · ${escapeHtml(ev.location)}` : ""}</div>
+            </div>
+          `;
+        }).join("");
+
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 class="modal-title" style="margin:0;">${fmtDateKo(dateKey)} 일정</h3>
+        <button type="button" class="secondary-btn" id="modalCloseBtn" style="min-height:34px;padding:0 12px;font-size:13px;">닫기</button>
+      </div>
+      <div style="max-height:60vh;overflow-y:auto;">${bodyHtml}</div>
+    `);
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+  }
+
+  function renderAdminPersonalCal() {
+    const wrap = document.getElementById("adminTabPersonalCal");
+    const y = state.personalCalYear;
+    const m = state.personalCalMonth;
+    const events = state.personalCalEvents || [];
+    const confirmedBookings = getAllReservations().filter((r) => r.status === "confirmed");
+    const todayKey = fmtDateKey(todayLocal());
+
+    const firstDow = new Date(y, m, 1).getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    let cells = "";
+    for (let i = 0; i < firstDow; i++) cells += `<div class="pcal-cell empty"></div>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const key = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const dow = new Date(y, m, d).getDay();
+      const isWeekend = dow === 0 || dow === 6;
+      const isToday = key === todayKey;
+      const shopEvs = confirmedBookings
+        .filter((r) => r.date === key)
+        .map((r) => ({
+          title: `${String(r.time || "").slice(0, 5)} ${r.name}`,
+          start: `${r.date}T${String(r.time || "00:00").slice(0, 5)}`,
+          end: "",
+          all_day: false,
+          calendar: "지니샵 확정",
+          location: (r.menus || []).map((x) => x.name).join(", "),
+          _isShop: true
+        }));
+      const dayEvs = [...shopEvs, ...events.filter((ev) => eventCoversDate(ev, key))];
+      const shown = dayEvs.slice(0, 3);
+      const extra = dayEvs.length - shown.length;
+
+      const pillsHtml = shown.map((ev) => {
+        const col = ev._isShop
+          ? { bg: "var(--accent)", fg: "#FFFFFF" }
+          : pcalColorForName(ev.calendar);
+        return `<span class="pcal-pill" style="background:${col.bg};color:${col.fg};">${escapeHtml(ev.title)}</span>`;
+      }).join("") + (extra > 0 ? `<span class="pcal-more">+${extra}개</span>` : "");
+
+      cells += `
+        <button type="button" class="pcal-cell" data-pcal-day="${key}">
+          <span class="pcal-num-wrap">
+            <span class="pcal-num ${isToday ? "today" : isWeekend ? "weekend" : ""}">${d}</span>
+          </span>
+          ${pillsHtml}
+        </button>
+      `;
+    }
+
+    const statusText = state.personalCalLoading
+      ? "아이폰 캘린더 불러오는 중..."
+      : state.personalCalSource === "phone"
+        ? `연동됨${state.personalCalUpdatedAt ? ` · ${state.personalCalUpdatedAt}` : ""}`
+        : state.personalCalSource === "cache"
+          ? `최근 일정 표시 중${state.personalCalUpdatedAt ? ` · ${state.personalCalUpdatedAt}` : ""}`
+          : "응답 대기 중 (새로고침해 주세요)";
+
+    wrap.innerHTML = `
+      <div class="card" style="padding:14px 8px 10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 8px 8px;">
+          <span style="font-size:12px;color:var(--ink-muted);font-weight:600;">${statusText}</span>
+          <button type="button" class="secondary-btn" id="pcalRefreshBtn" style="min-height:32px;padding:0 11px;font-size:12px;">새로고침</button>
+        </div>
+        <div class="cal-head" style="padding:0 6px;">
+          <button type="button" class="cal-nav" data-pcal-move="-1" aria-label="이전 달">‹</button>
+          <strong class="cal-title" style="font-size:18px;">${y}년 ${m + 1}월</strong>
+          <button type="button" class="cal-nav" data-pcal-move="1" aria-label="다음 달">›</button>
+        </div>
+        <div class="cal-weekdays" style="padding:4px 0 6px;">${WEEKDAY_KO.map((w) => `<span>${w}</span>`).join("")}</div>
+        <div class="pcal-grid">${cells}</div>
+      </div>
+    `;
+
+    document.getElementById("pcalRefreshBtn").addEventListener("click", () => {
+      fetchPersonalCalendar();
+    });
+    wrap.querySelectorAll("[data-pcal-move]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = Number(btn.getAttribute("data-pcal-move"));
+        const nd = new Date(state.personalCalYear, state.personalCalMonth + delta, 1);
+        state.personalCalYear = nd.getFullYear();
+        state.personalCalMonth = nd.getMonth();
+        renderAdminPersonalCal();
+        fetchPersonalCalendar();
+      });
+    });
+    wrap.querySelectorAll("[data-pcal-day]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dk = btn.getAttribute("data-pcal-day");
+        state.personalCalSelectedDate = dk;
+        const shopEvs = confirmedBookings
+          .filter((r) => r.date === dk)
+          .map((r) => ({
+            title: `${String(r.time || "").slice(0, 5)} ${r.name}`,
+            start: `${r.date}T${String(r.time || "00:00").slice(0, 5)}`,
+            end: "",
+            all_day: false,
+            calendar: "지니샵 확정",
+            location: (r.menus || []).map((x) => x.name).join(", ")
+          }));
+        const dayEvs = [...shopEvs, ...events.filter((ev) => eventCoversDate(ev, dk))];
+        openPersonalDayModal(dk, dayEvs);
+      });
+    });
+  }
+
+  function sumReservationPrice(r) {
+    if (!Array.isArray(r.menus)) return 0;
+    return r.menus.reduce((acc, m) => acc + (Number(m.price) || 0), 0);
+  }
+
+  function renderAdminReservations() {
+    sweepExpiredReservations();
+    const wrap = document.getElementById("adminTabReservations");
+    const list = getAllReservations();
+    const shop = getShop();
+    const viewMode = state.adminResView || "list";
+
+    const viewSwitchHtml = `
+      <div class="sub-tab-row" style="margin-bottom:12px;">
+        <button type="button" class="sub-tab-btn ${viewMode === "list" ? "active" : ""}" data-res-view="list">목록 관리</button>
+        <button type="button" class="sub-tab-btn ${viewMode === "calendar" ? "active" : ""}" data-res-view="calendar">달력 (확정 예약)</button>
+      </div>
+    `;
+
+    if (viewMode === "calendar") {
+      const y = state.adminConfCalYear;
+      const m = state.adminConfCalMonth;
+      const monthPrefix = `${y}-${String(m + 1).padStart(2, "0")}`;
+      const confirmedAll = list.filter((r) => r.status === "confirmed");
+      const confirmedMonth = confirmedAll.filter((r) => String(r.date || "").startsWith(monthPrefix));
+      const monthRevenue = confirmedMonth.reduce((acc, r) => acc + sumReservationPrice(r), 0);
+      const revByMethod = { bank: 0, card: 0, cash: 0, siru: 0, unset: 0 };
+      confirmedMonth.forEach((r) => {
+        const b = calcPayBreakdown(r);
+        if (!b.refunded && b.deposit > 0) revByMethod.bank += b.deposit;
+        if (b.balance > 0) {
+          if (b.method && revByMethod[b.method] !== undefined) revByMethod[b.method] += b.balance;
+          else revByMethod.unset += b.balance;
+        }
+      });
+      const countByDate = {};
+      confirmedMonth.forEach((r) => { countByDate[r.date] = (countByDate[r.date] || 0) + 1; });
+
+      const firstDow = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      let cells = "";
+      for (let i = 0; i < firstDow; i++) cells += `<div class="cal-cell empty"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const c = countByDate[key] || 0;
+        const sel = state.adminConfSelectedDate === key;
+        cells += `<button type="button" class="cal-day ${sel ? "selected" : ""}" data-conf-day="${key}" style="position:relative;flex-direction:column;gap:1px;">
+          <span>${d}</span>
+          ${c > 0 ? `<span style="width:6px;height:6px;border-radius:50%;background:${sel ? "#fff" : "var(--accent)"};display:block;"></span>` : ""}
+        </button>`;
+      }
+
+      const dayList = confirmedAll.filter((r) => r.date === state.adminConfSelectedDate).sort((a, b) => String(a.time).localeCompare(String(b.time)));
+      wrap.innerHTML = viewSwitchHtml + `
+        <div class="card" style="margin-bottom:12px;background:var(--accent-soft);border-color:var(--accent-line);">
+          <div style="font-size:12.5px;color:var(--ink-muted);font-weight:600;">${y}년 ${m + 1}월 확정 매출 (원장님 전용)</div>
+          <div style="font-size:22px;font-weight:800;color:var(--accent-dark);margin-top:4px;font-variant-numeric:tabular-nums;">${fmtWon(monthRevenue)}</div>
+          <div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;">확정 예약 ${confirmedMonth.length}건</div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--accent-line);font-size:12.5px;font-variant-numeric:tabular-nums;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">계좌이체</span><strong>${fmtWon(revByMethod.bank)}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">카드</span><strong>${fmtWon(revByMethod.card)}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">현금</span><strong>${fmtWon(revByMethod.cash)}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted);">시루</span><strong>${fmtWon(revByMethod.siru)}</strong></div>
+            ${revByMethod.unset > 0 ? `<div style="display:flex;justify-content:space-between;grid-column:span 2;"><span style="color:var(--ink-muted);">결제수단 미선택</span><strong>${fmtWon(revByMethod.unset)}</strong></div>` : ""}
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+          <div class="cal-head" style="justify-content:center;gap:14px;">
+            <button type="button" class="cal-nav" data-conf-move="-1" aria-label="이전 달">‹</button>
+            <button type="button" id="confJumpMonthBtn" class="cal-title" style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;">${y}년 ${m + 1}월 ▾</button>
+            <button type="button" class="cal-nav" data-conf-move="1" aria-label="다음 달">›</button>
+          </div>
+          <div class="cal-weekdays">${WEEKDAY_KO.map((w) => `<span>${w}</span>`).join("")}</div>
+          <div class="cal-grid">${cells}</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">${state.adminConfSelectedDate ? fmtDateKo(state.adminConfSelectedDate) : ""} 확정 예약</h2></div>
+          ${dayList.length === 0 ? `<p style="margin:0;font-size:13.5px;color:var(--ink-muted);">확정된 예약이 없어요.</p>` : `<div class="res-list">` + dayList.map((r) => `
+            <div class="res-card" style="padding:12px;">
+              <div class="res-head" style="margin-bottom:6px;">
+                <span class="res-id">${escapeHtml(r.time)} · ${escapeHtml(r.name)} (${escapeHtml(r.phone)})</span>
+                <span class="status-badge status-confirmed">예약 확정</span>
+              </div>
+              <div style="font-size:13px;color:var(--ink-muted);">${escapeHtml(r.menus.map((m) => m.name).join(", "))} · ${escapeHtml(r.totalText)}</div>
+              ${renderPayMethodBox(r)}
+            </div>
+          `).join("") + `</div>`}
+        </div>
+      `;
+      bindPayMethodEvents(wrap);
+
+      wrap.querySelectorAll("[data-res-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.adminResView = btn.getAttribute("data-res-view");
+          renderAdminReservations();
+        });
+      });
+      wrap.querySelectorAll("[data-conf-move]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const delta = Number(btn.getAttribute("data-conf-move"));
+          const nd = new Date(state.adminConfCalYear, state.adminConfCalMonth + delta, 1);
+          state.adminConfCalYear = nd.getFullYear();
+          state.adminConfCalMonth = nd.getMonth();
+          renderAdminReservations();
+        });
+      });
+      const jumpBtn = document.getElementById("confJumpMonthBtn");
+      if (jumpBtn) {
+        jumpBtn.addEventListener("click", () => {
+          const curYm = `${state.adminConfCalYear}-${String(state.adminConfCalMonth + 1).padStart(2, "0")}`;
+          openModal(`
+            <h3 class="modal-title">연도 · 월 이동</h3>
+            <p class="modal-body" style="margin-bottom:12px;">이동하실 연도와 월을 선택해 주세요.</p>
+            <div class="field">
+              <label class="field-label" for="confJumpMonthInput">연도 / 월</label>
+              <input class="input" type="month" id="confJumpMonthInput" value="${curYm}">
+            </div>
+            <div class="modal-actions" style="margin-top:16px;">
+              <button type="button" class="secondary-btn" id="modalCloseBtn">닫기</button>
+              <button type="button" class="primary-btn" id="confJumpApplyBtn">이동</button>
+            </div>
+          `);
+          document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+          document.getElementById("confJumpApplyBtn").addEventListener("click", () => {
+            const val = document.getElementById("confJumpMonthInput").value;
+            if (/^\d{4}-\d{2}$/.test(val)) {
+              const [ny, nm] = val.split("-").map(Number);
+              state.adminConfCalYear = ny;
+              state.adminConfCalMonth = nm - 1;
+              closeModal();
+              renderAdminReservations();
+            }
+          });
+        });
+      }
+      wrap.querySelectorAll("[data-conf-day]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.adminConfSelectedDate = btn.getAttribute("data-conf-day");
+          renderAdminReservations();
+        });
+      });
+      return;
+    }
+
+    const cnt = {
+      all: list.length,
+      pending: list.filter((r) => r.status === "pending").length,
+      approved_unpaid: list.filter((r) => r.status === "approved_unpaid").length,
+      on_hold: list.filter((r) => r.status === "on_hold").length,
+      confirmed: list.filter((r) => r.status === "confirmed").length,
+      cancelled: list.filter((r) => r.status === "cancelled").length
+    };
+    const filter = state.adminResFilter || "all";
+    const q = String(state.adminResSearch || "").trim().toLowerCase();
+    const qDigits = phoneDigits(q);
+    const filtered = list.filter((r) => {
+      if (filter !== "all" && r.status !== filter) return false;
+      if (!q) return true;
+      const nameHit = String(r.name || "").toLowerCase().includes(q);
+      const phoneHit = qDigits ? phoneDigits(r.phone).includes(qDigits) : String(r.phone || "").includes(q);
+      return nameHit || phoneHit;
+    });
+
+    const filterBtns = [
+      ["all", `전체 ${cnt.all}`],
+      ["pending", `접수 ${cnt.pending}`],
+      ["approved_unpaid", `미입금 ${cnt.approved_unpaid}`],
+      ["on_hold", `보류 ${cnt.on_hold}`],
+      ["confirmed", `확정 ${cnt.confirmed}`],
+      ["cancelled", `취소 ${cnt.cancelled}`]
+    ].map(([k, lbl]) => `<button type="button" class="toggle-chip ${filter === k ? "on" : ""}" data-res-filter="${k}" style="min-height:34px;font-size:12.5px;padding:0 10px;">${lbl}</button>`).join("");
+
+    wrap.innerHTML = viewSwitchHtml + `
+      <div style="margin-bottom:10px;">
+        <input class="input" id="adminResSearchInput" type="search" placeholder="예약자 이름 또는 휴대폰 번호 검색" value="${escapeHtml(state.adminResSearch || "")}" style="min-height:42px;font-size:13.5px;">
+      </div>
+      <div class="slot-manage-grid" style="margin-bottom:14px;">${filterBtns}</div>
+      ${filtered.length === 0 ? `<div class="card" style="text-align:center;color:var(--ink-muted);font-size:14px;">해당 조건의 예약이 없어요.</div>` : `<div class="res-list">` + filtered.map((r) => {
+        const cdText = r.status === "approved_unpaid" && r.autoCancelAt ? fmtCountdown(r.autoCancelAt) : "";
+        return `
+        <div class="res-card">
+          <div class="res-head">
+            <span class="res-id">${escapeHtml(r.id)} · ${escapeHtml(r.name)} (${escapeHtml(r.phone)})</span>
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+              ${r.policyRead ? `<span class="read-badge">안내 확인 완료</span>` : ""}
+              ${statusBadgeHtml(r.status, r.cancelReason)}
+            </div>
+          </div>
+          <div class="receipt-list" style="margin:0;border:0;padding:0;gap:7px;">
+            <div class="receipt-row"><span class="receipt-key">일시</span><span class="receipt-val">${fmtDateKo(r.date)} · ${escapeHtml(r.time)}</span></div>
+            <div class="receipt-row"><span class="receipt-key">시술</span><span class="receipt-val">${escapeHtml(r.menus.map((m) => m.name).join(", "))}</span></div>
+            <div class="receipt-row"><span class="receipt-key">금액</span><span class="receipt-val">${escapeHtml(r.totalText)}</span></div>
+            ${r.policyAnswer ? `<div class="receipt-row"><span class="receipt-key">안내 답변</span><span class="receipt-val">${escapeHtml(r.policyAnswer)}</span></div>` : ""}
+            ${r.depositAnswer ? `<div class="receipt-row"><span class="receipt-key">입금 답변</span><span class="receipt-val">${escapeHtml(r.depositAnswer)}</span></div>` : ""}
+            ${r.customerNote ? `<div class="receipt-row"><span class="receipt-key">메모</span><span class="receipt-val">${escapeHtml(r.customerNote)}</span></div>` : ""}
+            ${cdText ? `<div class="receipt-row"><span class="receipt-key">남은 시간</span><span class="receipt-val" data-live-cd="${r.autoCancelAt}" style="color:#8A4A12;font-weight:700;font-variant-numeric:tabular-nums;">${cdText} 남음</span></div>` : ""}
+          </div>
+          ${r.status === "confirmed" ? renderPayMethodBox(r) : ""}
+          <div class="res-actions" style="flex-wrap:wrap;">
+            ${(r.status === "pending" || r.status === "on_hold") ? `<button type="button" class="primary-btn" data-adm-approve="${r.id}" style="min-height:38px;font-size:12.5px;flex:1;">승인 (미입금·타이머 시작)</button>` : ""}
+            ${r.status === "approved_unpaid" ? `<button type="button" class="primary-btn" data-adm-confirm="${r.id}" style="min-height:38px;font-size:12.5px;flex:1;">입금 확인 · 확정</button>` : ""}
+            ${r.status === "pending" ? `<button type="button" class="secondary-btn" data-adm-hold="${r.id}" style="min-height:38px;font-size:12.5px;">보류</button>` : ""}
+            ${r.status !== "cancelled" ? `<button type="button" class="secondary-btn" data-adm-rs="${r.id}" style="min-height:38px;font-size:12.5px;">일정 변경</button>` : ""}
+            ${r.status !== "cancelled" ? `<button type="button" class="danger-btn" data-adm-noshow="${r.id}" style="min-height:38px;font-size:12.5px;">노쇼</button>` : ""}
+            ${r.status !== "cancelled" ? `<button type="button" class="danger-btn" data-adm-cancel="${r.id}" style="min-height:38px;font-size:12.5px;">취소</button>` : ""}
+            ${r.status === "cancelled" ? `<button type="button" class="primary-btn" data-adm-restore="${r.id}" style="min-height:38px;font-size:12.5px;flex:1;">복구</button>` : ""}
+            ${r.status === "confirmed" ? `<button type="button" class="${localStorage.getItem(STORAGE_PREFIX + "cal_pick") === r.id ? "primary-btn" : "secondary-btn"}" data-adm-cal-pick="${r.id}" style="min-height:38px;font-size:12.5px;">${localStorage.getItem(STORAGE_PREFIX + "cal_pick") === r.id ? "✓ 캘린더 선택됨" : "캘린더 선택"}</button>` : ""}
+            <button type="button" class="secondary-btn" data-adm-del="${r.id}" style="min-height:38px;font-size:12.5px;">삭제</button>
+          </div>
+        </div>
+      `;
+      }).join("") + `</div>`}
+    `;
+
+    wrap.querySelectorAll("[data-res-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.adminResView = btn.getAttribute("data-res-view");
+        renderAdminReservations();
+      });
+    });
+    bindPayMethodEvents(wrap);
+    const syncHint = document.getElementById("adminCalPickHint");
+    if (syncHint) {
+      const pickedId = localStorage.getItem(STORAGE_PREFIX + "cal_pick");
+      const pickedRes = pickedId ? readJson(KEY_RES_ITEM(pickedId), null) : null;
+      syncHint.textContent = pickedRes
+        ? `선택됨: ${fmtDateKo(pickedRes.date)} ${pickedRes.time} · ${pickedRes.name}님`
+        : "등록할 확정 예약 카드에서 [캘린더 선택]을 누른 뒤 아래 버튼을 눌러 주세요.";
+    }
+    const searchInp = document.getElementById("adminResSearchInput");
+    if (searchInp) {
+      searchInp.addEventListener("input", (e) => {
+        state.adminResSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderAdminReservations();
+        const nextInp = document.getElementById("adminResSearchInput");
+        if (nextInp) { nextInp.focus(); try { nextInp.setSelectionRange(pos, pos); } catch (_) {} }
+      });
+    }
+    wrap.querySelectorAll("[data-res-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.adminResFilter = btn.getAttribute("data-res-filter");
+        renderAdminReservations();
+      });
+    });
+    wrap.querySelectorAll("[data-adm-approve]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = readJson(KEY_RES_ITEM(btn.getAttribute("data-adm-approve")), null);
+        if (!r) return;
+        const timeoutMin = Math.max(0, Number(shop.depositTimeoutMin) || 0);
+        r.status = "approved_unpaid";
+        r.approvedAt = Date.now();
+        r.autoCancelAt = timeoutMin > 0 ? Date.now() + timeoutMin * 60000 : null;
+        saveReservation(r);
+        renderAdminReservations();
+        showToast("승인 완료 · 미입금 타이머가 시작됐어요.");
+      });
+    });
+    wrap.querySelectorAll("[data-adm-confirm]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = readJson(KEY_RES_ITEM(btn.getAttribute("data-adm-confirm")), null);
+        if (!r) return;
+        r.status = "confirmed";
+        r.autoCancelAt = null;
+        saveReservation(r);
+        renderAdminReservations();
+        showToast("입금 확인 · 예약이 확정됐어요.");
+      });
+    });
+    wrap.querySelectorAll("[data-adm-hold]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = readJson(KEY_RES_ITEM(btn.getAttribute("data-adm-hold")), null);
+        if (!r) return;
+        r.status = "on_hold";
+        r.autoCancelAt = null;
+        saveReservation(r);
+        renderAdminReservations();
+        showToast("보류 상태로 옮겼어요.");
+      });
+    });
+    wrap.querySelectorAll("[data-adm-rs]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = readJson(KEY_RES_ITEM(btn.getAttribute("data-adm-rs")), null);
+        if (!r) return;
+        state.rescheduleTarget = r;
+        state.rescheduleDate = r.date;
+        state.rescheduleTime = r.time;
+        state.rescheduleByAdmin = true;
+        openRescheduleModal();
+      });
+    });
+    wrap.querySelectorAll("[data-adm-noshow]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = readJson(KEY_RES_ITEM(btn.getAttribute("data-adm-noshow")), null);
+        if (!r) return;
+        r.status = "cancelled";
+        r.cancelReason = "noshow";
+        r.autoCancelAt = null;
+        saveReservation(r);
+        renderAdminReservations();
+        showToast("(노쇼) 예약자동취소 처리했어요.");
+      });
+    });
+    wrap.querySelectorAll("[data-adm-cancel]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = readJson(KEY_RES_ITEM(btn.getAttribute("data-adm-cancel")), null);
+        if (!r) return;
+        r.status = "cancelled";
+        r.cancelReason = "admin";
+        r.autoCancelAt = null;
+        saveReservation(r);
+        renderAdminReservations();
+        showToast("예약을 취소 처리했어요.");
+      });
+    });
+    wrap.querySelectorAll("[data-adm-restore]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = readJson(KEY_RES_ITEM(btn.getAttribute("data-adm-restore")), null);
+        if (!r) return;
+        r.status = "pending";
+        r.cancelReason = null;
+        r.autoCancelAt = null;
+        saveReservation(r);
+        renderAdminReservations();
+        showToast("취소된 예약을 접수됨으로 복구했어요.");
+      });
+    });
+    wrap.querySelectorAll("[data-adm-cal-pick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-adm-cal-pick");
+        const cur = localStorage.getItem(STORAGE_PREFIX + "cal_pick");
+        if (cur === id) {
+          localStorage.removeItem(STORAGE_PREFIX + "cal_pick");
+          showToast("선택을 해제했어요.");
+        } else {
+          localStorage.setItem(STORAGE_PREFIX + "cal_pick", id);
+          showToast("선택됨! 아래 [선택한 예약 → 아이폰 캘린더에 등록하기]를 눌러 주세요.");
+        }
+        renderAdminReservations();
+      });
+    });
+    wrap.querySelectorAll("[data-adm-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        removeReservation(btn.getAttribute("data-adm-del"));
+        renderAdminReservations();
+        showToast("내역을 삭제했어요.");
+      });
+    });
+  }
+
+  function renderAdminSchedule() {
+    const wrap = document.getElementById("adminTabSchedule");
+    const schedule = getSchedule();
+    const scope = state.adminSlotScope || "weekday";
+    const allSlots = getAllCandidateSlots(schedule, scope);
+    const activeSlots = scope === "weekday"
+      ? (schedule.weekdaySlots || schedule.timeSlots)
+      : scope === "weekend"
+        ? (schedule.weekendSlots || schedule.timeSlots)
+        : getSlotsForDate(state.adminSlotDate, schedule);
+
+    const weekdayHtml = WEEKDAY_KO.map((w, idx) => {
+      const off = schedule.closedWeekdays.includes(idx);
+      return `<button type="button" class="toggle-chip ${off ? "on" : ""}" data-off-day="${idx}">${w}요일</button>`;
+    }).join("");
+
+    const slotChipsHtml = allSlots.map((t) => {
+      const on = activeSlots.includes(t);
+      const lunch = isInLunchBreak(t, schedule) && scope !== "date";
+      return `
+        <span class="slot-chip ${on && !lunch ? "on" : ""}">
+          <button type="button" data-slot-toggle="${t}" style="color:inherit;font-weight:inherit;">${t}${lunch ? " (점심)" : ""}</button>
+          <button type="button" class="slot-del-x" data-slot-del="${t}" aria-label="${t} 삭제">×</button>
+        </span>`;
+    }).join("");
+
+    const timeOpt = (selVal) => ALL_TIME_CANDIDATES.map((t) => `<option value="${t}" ${t === selVal ? "selected" : ""}>${t}</option>`).join("");
+
+    wrap.innerHTML = `
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head">
+          <h2 class="card-title">고정 휴무 요일</h2>
+          <span class="card-hint">진한 색이 휴무</span>
+        </div>
+        <div class="chip-grid">${weekdayHtml}</div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head">
+          <h2 class="card-title">특정 날짜 휴무 설정</h2>
+          <span class="card-hint">날짜를 눌러 전환</span>
+        </div>
+        <div id="adminCalendarWrap">
+          ${buildCalendarHtml(state.adminCalYear, state.adminCalMonth, null, schedule, "admin")}
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head">
+          <h2 class="card-title">시간 슬롯 관리</h2>
+          <span class="card-hint">평일 · 주말 · 특정 날짜별</span>
+        </div>
+        <div class="sub-tab-row">
+          <button type="button" class="sub-tab-btn ${scope === "weekday" ? "active" : ""}" data-slot-scope="weekday">평일</button>
+          <button type="button" class="sub-tab-btn ${scope === "weekend" ? "active" : ""}" data-slot-scope="weekend">주말</button>
+          <button type="button" class="sub-tab-btn ${scope === "date" ? "active" : ""}" data-slot-scope="date">특정 날짜</button>
+        </div>
+        ${scope === "date" ? `
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+            <input class="input" type="date" id="adminSlotDateInput" value="${escapeHtml(state.adminSlotDate)}" style="flex:1;min-height:42px;">
+            <button type="button" class="secondary-btn" id="resetDateOverrideBtn" style="min-height:42px;font-size:12.5px;">기본 복원</button>
+          </div>
+        ` : ""}
+        <div class="slot-manage-grid">${slotChipsHtml}</div>
+        <div class="inline-add-row">
+          <input class="input" type="time" id="newSlotTimeInput" value="19:30">
+          <button type="button" class="primary-btn" id="addCustomSlotBtn" style="min-height:44px;padding:0 16px;">시간 추가</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head">
+          <h2 class="card-title">그 외 시간 슬롯 관리</h2>
+          <span class="card-hint">추가·삭제 · 특정 날짜 숨김</span>
+        </div>
+        <div class="slot-manage-grid" id="adminExtraSlotsGrid">
+          ${(schedule.extraSlots || []).length === 0
+            ? `<span style="font-size:13px;color:var(--ink-muted);">등록된 그 외 시간이 없어요.</span>`
+            : (schedule.extraSlots || []).map((t) => `
+              <span class="slot-chip on">
+                <span>${t}</span>
+                <button type="button" class="slot-del-x" data-extra-del="${t}" aria-label="${t} 삭제">×</button>
+              </span>
+            `).join("")}
+        </div>
+        <div class="inline-add-row">
+          <input class="input" type="time" id="newExtraSlotInput" value="20:00">
+          <button type="button" class="primary-btn" id="addExtraSlotBtn" style="min-height:44px;padding:0 16px;">시간 추가</button>
+        </div>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
+          <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:8px;">특정 날짜에서 그 외 시간 숨기기</div>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+            <input class="input" type="date" id="adminExtraDateInput" value="${escapeHtml(state.adminSlotDate)}" style="flex:1;min-height:40px;">
+            <button type="button" class="${(schedule.extraDisabledDates || []).includes(state.adminSlotDate) ? "primary-btn" : "secondary-btn"}" id="toggleExtraDateAllBtn" style="min-height:40px;font-size:12.5px;padding:0 12px;">
+              ${(schedule.extraDisabledDates || []).includes(state.adminSlotDate) ? "이 날짜 버튼 켜기" : "이 날짜 버튼 숨기기"}
+            </button>
+          </div>
+          ${!(schedule.extraDisabledDates || []).includes(state.adminSlotDate) && (schedule.extraSlots || []).length > 0 ? `
+            <div class="slot-manage-grid">
+              ${(schedule.extraSlots || []).map((t) => {
+                const hiddenList = (schedule.extraHiddenByDate && schedule.extraHiddenByDate[state.adminSlotDate]) || [];
+                const isHidden = hiddenList.includes(t);
+                return `<button type="button" class="toggle-chip ${!isHidden ? "on" : ""}" data-extra-date-toggle="${t}" style="min-height:34px;font-size:12.5px;padding:0 10px;">${t}${isHidden ? " (숨김)" : ""}</button>`;
+              }).join("")}
+            </div>
+          ` : ""}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">운영 시간 · 점심 · 마감 설정</h2>
+        </div>
+        <div class="gen-grid">
+          <div class="field" style="margin:0;">
+            <label class="field-label">평일 오픈</label>
+            <select class="input input-select" id="genWdOpen">${timeOpt(schedule.weekdayOpen)}</select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label class="field-label">평일 마감</label>
+            <select class="input input-select" id="genWdClose">${timeOpt(schedule.weekdayClose)}</select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label class="field-label">주말 오픈</label>
+            <select class="input input-select" id="genWeOpen">${timeOpt(schedule.weekendOpen)}</select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label class="field-label">주말 마감</label>
+            <select class="input input-select" id="genWeClose">${timeOpt(schedule.weekendClose)}</select>
+          </div>
+        </div>
+        <div class="gen-grid">
+          <div class="field" style="margin:0;">
+            <label class="field-label">예약 간격</label>
+            <select class="input input-select" id="genInterval">
+              <option value="30" ${schedule.intervalMin === 30 ? "selected" : ""}>30분</option>
+              <option value="60" ${schedule.intervalMin === 60 ? "selected" : ""}>1시간</option>
+              <option value="90" ${schedule.intervalMin === 90 ? "selected" : ""}>1시간 30분</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label class="field-label">예약 전 자동 마감 (분)</label>
+            <input class="input" type="number" min="0" max="240" id="setCutoffMin" value="${schedule.cutoffMinBefore}">
+          </div>
+        </div>
+        <div class="field" style="margin:10px 0 0;">
+          <label class="field-label">예약 오픈 기간 (일 · 기본 14일 = 2주)</label>
+          <input class="input" type="number" min="1" max="180" id="setBookingWindowDays" value="${schedule.bookingWindowDays}">
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;margin:12px 0 8px;font-size:14px;font-weight:600;color:var(--ink);">
+          <input type="checkbox" id="setLunchEnabled" ${schedule.lunchEnabled ? "checked" : ""} style="width:18px;height:18px;">
+          점심시간 제외
+        </label>
+        <div class="gen-grid">
+          <div class="field" style="margin:0;">
+            <label class="field-label">점심 시작</label>
+            <select class="input input-select" id="setLunchStart">${timeOpt(schedule.lunchStart)}</select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label class="field-label">점심 종료</label>
+            <select class="input input-select" id="setLunchEnd">${timeOpt(schedule.lunchEnd)}</select>
+          </div>
+        </div>
+        <button type="button" class="primary-btn full" id="applyGenScheduleBtn" style="margin-top:8px;">운영 시간표 생성 · 저장</button>
+      </div>
+    `;
+
+    wrap.querySelectorAll("[data-off-day]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const day = Number(btn.getAttribute("data-off-day"));
+        const s = getSchedule();
+        s.closedWeekdays = s.closedWeekdays.includes(day)
+          ? s.closedWeekdays.filter((x) => x !== day)
+          : [...s.closedWeekdays, day];
+        writeJson(KEY_SCHEDULE, s);
+        renderAdminSchedule();
+        showToast("고정 휴무가 저장됐어요.");
+      });
+    });
+
+    wrap.querySelectorAll("[data-cal-move]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = Number(btn.getAttribute("data-cal-move"));
+        const d = new Date(state.adminCalYear, state.adminCalMonth + delta, 1);
+        state.adminCalYear = d.getFullYear();
+        state.adminCalMonth = d.getMonth();
+        renderAdminSchedule();
+      });
+    });
+
+    wrap.querySelectorAll("[data-cal-day]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-cal-day");
+        const s = getSchedule();
+        if (s.blockedDates.includes(key)) {
+          s.blockedDates = s.blockedDates.filter((x) => x !== key);
+          showToast(fmtDateKo(key) + " 휴무 해제");
+        } else {
+          s.blockedDates.push(key);
+          showToast(fmtDateKo(key) + " 임시 휴무 설정");
+        }
+        writeJson(KEY_SCHEDULE, s);
+        renderAdminSchedule();
+      });
+    });
+
+    wrap.querySelectorAll("[data-slot-scope]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.adminSlotScope = btn.getAttribute("data-slot-scope");
+        renderAdminSchedule();
+      });
+    });
+
+    const dateInp = document.getElementById("adminSlotDateInput");
+    if (dateInp) {
+      dateInp.addEventListener("change", (e) => {
+        if (e.target.value) {
+          state.adminSlotDate = e.target.value;
+          renderAdminSchedule();
+        }
+      });
+    }
+
+    const resetBtn = document.getElementById("resetDateOverrideBtn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        const s = getSchedule();
+        delete s.dateSlotOverrides[state.adminSlotDate];
+        writeJson(KEY_SCHEDULE, s);
+        renderAdminSchedule();
+        showToast("해당 날짜 설정을 기본값으로 되돌렸어요.");
+      });
+    }
+
+    wrap.querySelectorAll("[data-slot-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = btn.getAttribute("data-slot-toggle");
+        const s = getSchedule();
+        if (scope === "weekday") {
+          s.weekdaySlots = s.weekdaySlots.includes(t) ? s.weekdaySlots.filter((x) => x !== t) : [...s.weekdaySlots, t].sort();
+        } else if (scope === "weekend") {
+          s.weekendSlots = s.weekendSlots.includes(t) ? s.weekendSlots.filter((x) => x !== t) : [...s.weekendSlots, t].sort();
+        } else {
+          const cur = getSlotsForDate(state.adminSlotDate, s);
+          s.dateSlotOverrides[state.adminSlotDate] = cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t].sort();
+        }
+        writeJson(KEY_SCHEDULE, s);
+        renderAdminSchedule();
+      });
+    });
+
+    wrap.querySelectorAll("[data-slot-del]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const t = btn.getAttribute("data-slot-del");
+        const s = getSchedule();
+        if (scope === "weekday") {
+          s.weekdayRemovedSlots = Array.isArray(s.weekdayRemovedSlots) ? s.weekdayRemovedSlots : [];
+          if (!s.weekdayRemovedSlots.includes(t)) s.weekdayRemovedSlots.push(t);
+          s.weekdaySlots = (s.weekdaySlots || []).filter((x) => x !== t);
+          showToast(`평일에서 ${t} 삭제했어요.`);
+        } else if (scope === "weekend") {
+          s.weekendRemovedSlots = Array.isArray(s.weekendRemovedSlots) ? s.weekendRemovedSlots : [];
+          if (!s.weekendRemovedSlots.includes(t)) s.weekendRemovedSlots.push(t);
+          s.weekendSlots = (s.weekendSlots || []).filter((x) => x !== t);
+          showToast(`주말에서 ${t} 삭제했어요.`);
+        } else {
+          const cur = getSlotsForDate(state.adminSlotDate, s);
+          s.dateSlotOverrides[state.adminSlotDate] = cur.filter((x) => x !== t);
+          showToast(`${fmtDateKo(state.adminSlotDate)}에서 ${t} 삭제했어요.`);
+        }
+        writeJson(KEY_SCHEDULE, s);
+        renderAdminSchedule();
+      });
+    });
+
+    document.getElementById("addCustomSlotBtn").addEventListener("click", () => {
+      const val = document.getElementById("newSlotTimeInput").value.trim();
+      if (!/^\d{2}:\d{2}$/.test(val)) {
+        showToast("시간을 HH:MM 형식으로 입력해 주세요.");
+        return;
+      }
+      const s = getSchedule();
+      if (!s.customSlots.includes(val)) s.customSlots.push(val);
+      if (scope === "weekday") {
+        s.weekdayRemovedSlots = (s.weekdayRemovedSlots || []).filter((x) => x !== val);
+        if (!s.weekdaySlots.includes(val)) s.weekdaySlots.push(val);
+        s.weekdaySlots.sort();
+        showToast(`평일에 ${val} 추가했어요.`);
+      } else if (scope === "weekend") {
+        s.weekendRemovedSlots = (s.weekendRemovedSlots || []).filter((x) => x !== val);
+        if (!s.weekendSlots.includes(val)) s.weekendSlots.push(val);
+        s.weekendSlots.sort();
+        showToast(`주말에 ${val} 추가했어요.`);
+      } else {
+        const cur = getSlotsForDate(state.adminSlotDate, s);
+        if (!cur.includes(val)) cur.push(val);
+        s.dateSlotOverrides[state.adminSlotDate] = cur.sort();
+        showToast(`${fmtDateKo(state.adminSlotDate)}에 ${val} 추가했어요.`);
+      }
+      writeJson(KEY_SCHEDULE, s);
+      renderAdminSchedule();
+    });
+
+    wrap.querySelectorAll("[data-extra-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = btn.getAttribute("data-extra-del");
+        const s = getSchedule();
+        s.extraSlots = (s.extraSlots || []).filter((x) => x !== t);
+        writeJson(KEY_SCHEDULE, s);
+        renderAdminSchedule();
+        showToast(t + " 그 외 시간을 삭제했어요.");
+      });
+    });
+
+    document.getElementById("addExtraSlotBtn").addEventListener("click", () => {
+      const val = document.getElementById("newExtraSlotInput").value.trim();
+      if (!/^\d{2}:\d{2}$/.test(val)) {
+        showToast("시간을 HH:MM 형식으로 입력해 주세요.");
+        return;
+      }
+      const s = getSchedule();
+      s.extraSlots = Array.isArray(s.extraSlots) ? s.extraSlots : [];
+      if (!s.extraSlots.includes(val)) s.extraSlots.push(val);
+      s.extraSlots.sort();
+      writeJson(KEY_SCHEDULE, s);
+      renderAdminSchedule();
+      showToast(val + " 그 외 시간을 추가했어요.");
+    });
+
+    document.getElementById("adminExtraDateInput").addEventListener("change", (e) => {
+      if (e.target.value) {
+        state.adminSlotDate = e.target.value;
+        renderAdminSchedule();
+      }
+    });
+
+    document.getElementById("toggleExtraDateAllBtn").addEventListener("click", () => {
+      const s = getSchedule();
+      const d = state.adminSlotDate;
+      s.extraDisabledDates = Array.isArray(s.extraDisabledDates) ? s.extraDisabledDates : [];
+      if (s.extraDisabledDates.includes(d)) {
+        s.extraDisabledDates = s.extraDisabledDates.filter((x) => x !== d);
+        showToast(fmtDateKo(d) + " 그 외 시간 버튼을 켰어요.");
+      } else {
+        s.extraDisabledDates.push(d);
+        showToast(fmtDateKo(d) + " 그 외 시간 버튼을 숨겼어요.");
+      }
+      writeJson(KEY_SCHEDULE, s);
+      renderAdminSchedule();
+    });
+
+    wrap.querySelectorAll("[data-extra-date-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = btn.getAttribute("data-extra-date-toggle");
+        const s = getSchedule();
+        const d = state.adminSlotDate;
+        s.extraHiddenByDate = s.extraHiddenByDate && typeof s.extraHiddenByDate === "object" ? s.extraHiddenByDate : {};
+        const cur = Array.isArray(s.extraHiddenByDate[d]) ? s.extraHiddenByDate[d] : [];
+        s.extraHiddenByDate[d] = cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t];
+        writeJson(KEY_SCHEDULE, s);
+        renderAdminSchedule();
+      });
+    });
+
+    document.getElementById("applyGenScheduleBtn").addEventListener("click", () => {
+      const s = getSchedule();
+      s.weekdayOpen = document.getElementById("genWdOpen").value;
+      s.weekdayClose = document.getElementById("genWdClose").value;
+      s.weekendOpen = document.getElementById("genWeOpen").value;
+      s.weekendClose = document.getElementById("genWeClose").value;
+      s.intervalMin = Number(document.getElementById("genInterval").value) || 60;
+      s.cutoffMinBefore = Math.max(0, Number(document.getElementById("setCutoffMin").value) || 0);
+      s.bookingWindowDays = Math.max(1, Number(document.getElementById("setBookingWindowDays").value) || 14);
+      s.lunchEnabled = document.getElementById("setLunchEnabled").checked;
+      s.lunchStart = document.getElementById("setLunchStart").value;
+      s.lunchEnd = document.getElementById("setLunchEnd").value;
+      s.weekdaySlots = generateTimeRange(s.weekdayOpen, s.weekdayClose, s.intervalMin, s);
+      s.weekendSlots = generateTimeRange(s.weekendOpen, s.weekendClose, s.intervalMin, s);
+      s.timeSlots = s.weekdaySlots.slice();
+      writeJson(KEY_SCHEDULE, s);
+      renderAdminSchedule();
+      showToast("운영 시간표·점심시간·마감 설정을 저장했어요.");
+    });
+  }
+
+  function renderAdminMenus() {
+    const wrap = document.getElementById("adminTabMenus");
+    const menus = getMenus();
+    wrap.innerHTML = `
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><h2 class="card-title">새 시술 메뉴 추가</h2></div>
+        <div class="field"><label class="field-label">메뉴 이름</label><input class="input" id="newMenuName" placeholder="예: 자연눈썹문신"></div>
+        <div class="field"><label class="field-label">설명 (선택)</label><input class="input" id="newMenuDesc" placeholder="짧은 설명"></div>
+        <div class="gen-grid">
+          <div class="field" style="margin:0;"><label class="field-label">가격 (숫자)</label><input class="input" id="newMenuPrice" type="number" placeholder="35000"></div>
+          <div class="field" style="margin:0;"><label class="field-label">표시 문구</label><input class="input" id="newMenuPriceText" placeholder="35,000원"></div>
+        </div>
+        <div style="display:flex;gap:14px;margin:10px 0 12px;font-size:13.5px;">
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="newMenuDeposit"> 예약금 메뉴</label>
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="newMenuInquiry"> 문의 메뉴</label>
+        </div>
+        <button type="button" class="primary-btn full" id="addMenuBtn">메뉴 추가</button>
+      </div>
+      <div class="res-list">
+        ${menus.map((m, idx) => `
+          <div class="menu-admin-card">
+            <div style="display:flex;flex-direction:column;gap:4px;margin-right:4px;">
+              <button type="button" class="secondary-btn" data-menu-up="${idx}" ${idx === 0 ? "disabled" : ""} style="min-height:28px;min-width:30px;padding:0 6px;font-size:11px;">▲</button>
+              <button type="button" class="secondary-btn" data-menu-down="${idx}" ${idx === menus.length - 1 ? "disabled" : ""} style="min-height:28px;min-width:30px;padding:0 6px;font-size:11px;">▼</button>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:14.5px;color:var(--ink);">${escapeHtml(m.name)}</div>
+              ${m.desc ? `<div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;">${escapeHtml(m.desc)}</div>` : ""}
+              <div style="font-size:12.5px;color:var(--accent-dark);font-weight:600;margin-top:3px;">${escapeHtml(m.priceText || fmtWon(m.price))}</div>
+            </div>
+            <button type="button" class="danger-btn" data-menu-del="${m.id}" style="min-height:36px;padding:0 12px;font-size:12.5px;">삭제</button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    document.getElementById("addMenuBtn").addEventListener("click", () => {
+      const name = document.getElementById("newMenuName").value.trim();
+      if (!name) {
+        showToast("메뉴 이름을 입력해 주세요.");
+        return;
+      }
+      const price = Math.max(0, Number(document.getElementById("newMenuPrice").value) || 0);
+      const priceText = document.getElementById("newMenuPriceText").value.trim() || (price > 0 ? fmtWon(price) : "");
+      const list = getMenus();
+      list.push({
+        id: "m_" + Date.now(),
+        name,
+        desc: document.getElementById("newMenuDesc").value.trim(),
+        price,
+        priceText,
+        isDeposit: document.getElementById("newMenuDeposit").checked,
+        inquiry: document.getElementById("newMenuInquiry").checked
+      });
+      saveMenus(list);
+      renderAdminMenus();
+      showToast("메뉴를 추가했어요.");
+    });
+
+    wrap.querySelectorAll("[data-menu-up]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.getAttribute("data-menu-up"));
+        if (i <= 0) return;
+        const list = getMenus();
+        const tmp = list[i - 1];
+        list[i - 1] = list[i];
+        list[i] = tmp;
+        saveMenus(list);
+        renderAdminMenus();
+      });
+    });
+    wrap.querySelectorAll("[data-menu-down]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.getAttribute("data-menu-down"));
+        const list = getMenus();
+        if (i >= list.length - 1) return;
+        const tmp = list[i + 1];
+        list[i + 1] = list[i];
+        list[i] = tmp;
+        saveMenus(list);
+        renderAdminMenus();
+      });
+    });
+    wrap.querySelectorAll("[data-menu-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-menu-del");
+        saveMenus(getMenus().filter((m) => m.id !== id));
+        renderAdminMenus();
+        showToast("메뉴를 삭제했어요.");
+      });
+    });
+  }
+
+  function renderAdminNotices() {
+    const wrap = document.getElementById("adminTabNotices");
+    const list = getNotices();
+    wrap.innerHTML = `
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><h2 class="card-title">공지 작성</h2></div>
+        <div class="field"><label class="field-label">제목</label><input class="input" id="newNoticeTitle" placeholder="예: 1월 휴무 안내"></div>
+        <div class="field"><label class="field-label">내용</label><textarea class="input" id="newNoticeBody" placeholder="고객님께 보여드릴 공지 내용을 적어주세요."></textarea></div>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;font-weight:600;">
+          <input type="checkbox" id="newNoticePinned" style="width:18px;height:18px;">
+          예약 페이지 상단에 공지 고정
+        </label>
+        <button type="button" class="primary-btn full" id="addNoticeBtn">공지 등록</button>
+      </div>
+      <div class="res-list">
+        ${list.length === 0 ? `<div class="card" style="text-align:center;color:var(--ink-muted);font-size:14px;">등록된 공지가 없어요.</div>` : list.map((n) => `
+          <div class="res-card">
+            <div class="res-head">
+              <span class="res-id">${n.pinned ? "📌 " : ""}${escapeHtml(n.title || "공지")}</span>
+              ${n.pinned ? `<span class="read-badge">상단 고정</span>` : ""}
+            </div>
+            <p style="margin:0 0 10px;font-size:13.5px;color:var(--ink-muted);white-space:pre-line;line-height:1.5;">${escapeHtml(n.body)}</p>
+            <div class="res-actions">
+              <button type="button" class="secondary-btn" data-notice-pin="${n.id}" style="min-height:36px;font-size:12.5px;">${n.pinned ? "고정 해제" : "상단 고정"}</button>
+              <button type="button" class="danger-btn" data-notice-del="${n.id}" style="min-height:36px;font-size:12.5px;">삭제</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    document.getElementById("addNoticeBtn").addEventListener("click", () => {
+      const title = document.getElementById("newNoticeTitle").value.trim();
+      const body = document.getElementById("newNoticeBody").value.trim();
+      if (!title && !body) {
+        showToast("제목이나 내용을 입력해 주세요.");
+        return;
+      }
+      const next = getNotices();
+      next.unshift({
+        id: "n_" + Date.now(),
+        title: title || "공지사항",
+        body,
+        pinned: document.getElementById("newNoticePinned").checked,
+        createdAt: Date.now()
+      });
+      saveNotices(next);
+      renderPinnedBanner();
+      renderAdminNotices();
+      showToast("공지를 등록했어요.");
+    });
+
+    wrap.querySelectorAll("[data-notice-pin]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-notice-pin");
+        const next = getNotices().map((n) => n.id === id ? Object.assign({}, n, { pinned: !n.pinned }) : n);
+        saveNotices(next);
+        renderPinnedBanner();
+        renderAdminNotices();
+        showToast("고정 상태를 바꿨어요.");
+      });
+    });
+
+    wrap.querySelectorAll("[data-notice-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-notice-del");
+        saveNotices(getNotices().filter((n) => n.id !== id));
+        renderPinnedBanner();
+        renderAdminNotices();
+        showToast("공지를 삭제했어요.");
+      });
+    });
+  }
+
+  function renderAdminSettings() {
+    const wrap = document.getElementById("adminTabSettings");
+    const shop = getShop();
+    const swatches = ["#95ACD8", "#7B9ACC", "#D4A5A5", "#A3B899", "#C2A8D8", "#4A5568"];
+    wrap.innerHTML = `
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><h2 class="card-title">샵 기본 정보 · 포인트 색상</h2></div>
+        <div class="field"><label class="field-label">샵 이름 (한글)</label><input class="input" id="setShopKo" value="${escapeHtml(shop.nameKo)}"></div>
+        <div class="field"><label class="field-label">영문 표기</label><input class="input" id="setShopEn" value="${escapeHtml(shop.nameEn)}"></div>
+        <div class="field"><label class="field-label">상단 문구</label><input class="input" id="setHeroTitle" value="${escapeHtml(shop.heroTitle)}"></div>
+        <div class="field"><label class="field-label">안내 문구</label><textarea class="input" id="setHeroSub">${escapeHtml(shop.heroSub)}</textarea></div>
+        <div class="field">
+          <label class="field-label">메인 포인트 색상</label>
+          <div class="color-row">
+            <input type="color" class="color-picker" id="setAccentColor" value="${escapeHtml(shop.accentColor || "#95ACD8")}">
+            ${swatches.map((hex) => `<button type="button" class="swatch-btn" data-swatch="${hex}" style="background:${hex};" aria-label="${hex}"></button>`).join("")}
+          </div>
+        </div>
+        <div class="field">
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:6px;">
+            <input type="checkbox" id="setExtraEnabled" ${shop.extraSlotEnabled ? "checked" : ""} style="width:18px;height:18px;">
+            예약 시간 외 요청 버튼 표시
+          </label>
+          <input class="input" id="setExtraLabel" value="${escapeHtml(shop.extraSlotLabel || "그 외 시간 예약 요청")}">
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><h2 class="card-title">예약금 · 계좌 · 안내 문구</h2></div>
+        <div class="gen-grid">
+          <div class="field" style="margin:0;"><label class="field-label">일반 예약금</label><input class="input" id="setDepAmt" value="${escapeHtml(shop.depositAmountText)}"></div>
+          <div class="field" style="margin:0;"><label class="field-label">2인 예약금</label><input class="input" id="setDepDuo" value="${escapeHtml(shop.depositDuoText)}"></div>
+        </div>
+        <div class="gen-grid">
+          <div class="field" style="margin:0;"><label class="field-label">은행명</label><input class="input" id="setDepBank" value="${escapeHtml(shop.depositBank)}"></div>
+          <div class="field" style="margin:0;"><label class="field-label">예금주</label><input class="input" id="setDepOwner" value="${escapeHtml(shop.depositOwner)}"></div>
+        </div>
+        <div class="field"><label class="field-label">계좌번호</label><input class="input" id="setDepAcct" value="${escapeHtml(shop.depositAccount)}"></div>
+        <div class="field"><label class="field-label">미입금 자동 취소 시간 (분, 0=사용 안 함)</label><input class="input" id="setDepTimeout" type="number" min="0" max="1440" value="${Number(shop.depositTimeoutMin) || 0}"></div>
+        <div class="field"><label class="field-label">예약금 하단 안내 문구</label><input class="input" id="setDepNote" value="${escapeHtml(shop.depositNote)}"></div>
+        <div class="field"><label class="field-label">예약 변경 · 취소 안내</label><textarea class="input" id="setChangePolicy">${escapeHtml(shop.changePolicyText)}</textarea></div>
+        <div class="field"><label class="field-label">노쇼(No-show) 규정</label><textarea class="input" id="setNoshowPolicy">${escapeHtml(shop.noshowPolicyText)}</textarea></div>
+        <button type="button" class="primary-btn full" id="saveShopSettingsBtn">모든 설정 저장</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2 class="card-title">관리자 비밀번호 변경</h2></div>
+        <div class="field">
+          <label class="field-label" for="setNewPin">새 비밀번호</label>
+          <input class="input" id="setNewPin" type="password" inputmode="numeric" placeholder="4자리 이상 숫자">
+        </div>
+        <button type="button" class="secondary-btn full" id="savePinBtn" style="width:100%;">비밀번호 변경</button>
+      </div>
+    `;
+
+    wrap.querySelectorAll("[data-swatch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const hex = btn.getAttribute("data-swatch");
+        document.getElementById("setAccentColor").value = hex;
+        applyAccentColor(hex);
+      });
+    });
+
+    document.getElementById("setAccentColor").addEventListener("input", (e) => {
+      applyAccentColor(e.target.value);
+    });
+
+    document.getElementById("saveShopSettingsBtn").addEventListener("click", () => {
+      const next = {
+        nameKo: document.getElementById("setShopKo").value.trim() || DEFAULT_SHOP.nameKo,
+        nameEn: document.getElementById("setShopEn").value.trim() || DEFAULT_SHOP.nameEn,
+        heroTitle: document.getElementById("setHeroTitle").value.trim() || DEFAULT_SHOP.heroTitle,
+        heroSub: document.getElementById("setHeroSub").value.trim() || DEFAULT_SHOP.heroSub,
+        accentColor: document.getElementById("setAccentColor").value || DEFAULT_SHOP.accentColor,
+        extraSlotEnabled: document.getElementById("setExtraEnabled").checked,
+        extraSlotLabel: document.getElementById("setExtraLabel").value.trim() || DEFAULT_SHOP.extraSlotLabel,
+        depositAmountText: document.getElementById("setDepAmt").value.trim() || DEFAULT_SHOP.depositAmountText,
+        depositDuoText: document.getElementById("setDepDuo").value.trim() || DEFAULT_SHOP.depositDuoText,
+        depositBank: document.getElementById("setDepBank").value.trim() || DEFAULT_SHOP.depositBank,
+        depositOwner: document.getElementById("setDepOwner").value.trim() || DEFAULT_SHOP.depositOwner,
+        depositAccount: document.getElementById("setDepAcct").value.trim() || DEFAULT_SHOP.depositAccount,
+        depositTimeoutMin: Math.max(0, Number(document.getElementById("setDepTimeout").value) || 0),
+        depositNote: document.getElementById("setDepNote").value.trim(),
+        changePolicyText: document.getElementById("setChangePolicy").value.trim() || DEFAULT_SHOP.changePolicyText,
+        noshowPolicyText: document.getElementById("setNoshowPolicy").value.trim() || DEFAULT_SHOP.noshowPolicyText
+      };
+      writeJson(KEY_SHOP, next);
+      applyShopBrand();
+      showToast("모든 설정을 저장했어요.");
+    });
+
+    document.getElementById("savePinBtn").addEventListener("click", () => {
+      const np = document.getElementById("setNewPin").value.trim();
+      if (np.length < 4) {
+        showToast("비밀번호는 4자리 이상으로 설정해 주세요.");
+        return;
+      }
+      localStorage.setItem(KEY_PIN, np);
+      document.getElementById("setNewPin").value = "";
+      showToast("관리자 비밀번호가 변경됐어요.");
+    });
+  }
+
+  // Global navigation
+  document.getElementById("brandHomeBtn").addEventListener("click", () => switchView("booking"));
+  document.getElementById("navNoticeBtn").addEventListener("click", openNoticesModal);
+  document.getElementById("navLookupBtn").addEventListener("click", () => switchView("lookup"));
+  document.getElementById("navAdminBtn").addEventListener("click", () => {
+    state.adminAuthed = false;
+    try { sessionStorage.removeItem(STORAGE_PREFIX + "admin_ok"); } catch (_) {}
+    const pinInp = document.getElementById("adminPinInput");
+    if (pinInp) pinInp.value = "";
+    const err = document.getElementById("adminLoginError");
+    if (err) err.classList.add("hidden");
+    switchView("adminLogin");
+  });
+  const footerAdm = document.getElementById("footerAdminBtn");
+  if (footerAdm) {
+    footerAdm.addEventListener("click", () => {
+      state.adminAuthed = false;
+      try { sessionStorage.removeItem(STORAGE_PREFIX + "admin_ok"); } catch (_) {}
+      const pinInp = document.getElementById("adminPinInput");
+      if (pinInp) pinInp.value = "";
+      const err = document.getElementById("adminLoginError");
+      if (err) err.classList.add("hidden");
+      switchView("adminLogin");
+    });
+  }
+  document.querySelectorAll("[data-go]").forEach((btn) => {
+    btn.addEventListener("click", () => switchView(btn.getAttribute("data-go")));
+  });
+
+  // Live 1-second countdown + auto-cancel sweep
+  setInterval(() => {
+    const expired = sweepExpiredReservations();
+    if (expired) {
+      if (state.view === "lookup") renderLookupResults();
+      if (state.view === "admin" && state.adminTab === "reservations") renderAdminReservations();
+      if (state.view === "booking" && state.selectedDate) renderTimeSlots();
+    }
+    document.querySelectorAll("[data-live-cd]").forEach((el) => {
+      const target = Number(el.getAttribute("data-live-cd"));
+      el.textContent = target ? `${fmtCountdown(target)} 남음` : "";
+    });
+  }, 1000);
+
+  // Boot
+  sweepExpiredReservations();
+  applyShopBrand();
+  switchView("booking");
+})();
+</script>
+</body>
+</html>
