@@ -3514,11 +3514,15 @@ textarea.input {
     const shop = getShop();
     const name = lookupNameEl.value.trim();
     const digits = phoneDigits(lookupPhoneEl.value);
+    const todayObj = todayLocal();
+    const todayKey = fmtDateKey(todayObj);
+    const maxLookupObj = new Date(todayObj.getFullYear(), todayObj.getMonth() + 1, todayObj.getDate());
+    const maxLookupKey = fmtDateKey(maxLookupObj);
     const matches = (Array.isArray(_sbLookupMatches)
       ? _sbLookupMatches
       : getAllReservations().filter((r) =>
           r.name.trim() === name && phoneDigits(r.phone) === digits
-        )).filter((r) => r && r.status !== "deleted");
+        )).filter((r) => r && r.status !== "deleted" && r.date >= todayKey && r.date <= maxLookupKey);
 
     if (matches.length === 0) {
       wrap.innerHTML = `
