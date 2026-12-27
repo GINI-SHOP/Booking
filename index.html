@@ -4125,7 +4125,6 @@ textarea.input {
             ${r.status !== "cancelled" ? `<button type="button" class="danger-btn" data-adm-noshow="${r.id}" style="min-height:38px;font-size:12.5px;">노쇼</button>` : ""}
             ${r.status !== "cancelled" ? `<button type="button" class="danger-btn" data-adm-cancel="${r.id}" style="min-height:38px;font-size:12.5px;">취소</button>` : ""}
             ${r.status === "cancelled" ? `<button type="button" class="primary-btn" data-adm-restore="${r.id}" style="min-height:38px;font-size:12.5px;flex:1;">복구</button>` : ""}
-            ${r.status === "confirmed" ? `<button type="button" class="${localStorage.getItem(STORAGE_PREFIX + "cal_pick") === r.id ? "primary-btn" : "secondary-btn"}" data-adm-cal-pick="${r.id}" style="min-height:38px;font-size:12.5px;">${localStorage.getItem(STORAGE_PREFIX + "cal_pick") === r.id ? "✓ 캘린더 선택됨" : "캘린더 선택"}</button>` : ""}
             ${r.status === "confirmed" ? `<button type="button" class="secondary-btn" data-adm-ics="${r.id}" style="min-height:38px;font-size:12.5px;">아이폰 캘린더 추가</button>` : ""}
             <button type="button" class="secondary-btn" data-adm-del="${r.id}" style="min-height:38px;font-size:12.5px;">삭제</button>
           </div>
