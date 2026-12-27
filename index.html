@@ -1736,12 +1736,6 @@ textarea.input {
     <div class="header-actions">
       <button type="button" class="header-link-btn" id="navNoticeBtn">공지</button>
       <button type="button" class="header-link-btn" id="navLookupBtn">예약 확인 · 변경 · 취소</button>
-      <button type="button" class="header-icon-btn" id="navAdminBtn" aria-label="관리자">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.66.09 1.24.53 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </button>
     </div>
   </div>
 </header>
@@ -1839,9 +1833,7 @@ textarea.input {
     </div>
 
     <p class="footer-note">
-      * 이 페이지는 지니샵 예약 사이트 시안(프로토타입)이에요.<br>
-      예약 내역과 관리자 설정은 이 미니앱에 저장됩니다.<br>
-      <button type="button" class="footer-admin-btn" id="footerAdminBtn">관리자</button>
+      © GINI SHOP · 100% 예약제
     </p>
   </section>
 
@@ -4985,7 +4977,8 @@ textarea.input {
   document.getElementById("brandHomeBtn").addEventListener("click", () => switchView("booking"));
   document.getElementById("navNoticeBtn").addEventListener("click", openNoticesModal);
   document.getElementById("navLookupBtn").addEventListener("click", () => switchView("lookup"));
-  document.getElementById("navAdminBtn").addEventListener("click", () => {
+  const _navAdminBtn = document.getElementById("navAdminBtn");
+  if (_navAdminBtn) _navAdminBtn.addEventListener("click", () => {
     state.adminAuthed = false;
     try { sessionStorage.removeItem(STORAGE_PREFIX + "admin_ok"); } catch (_) {}
     const pinInp = document.getElementById("adminPinInput");
