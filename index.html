@@ -2534,6 +2534,7 @@ textarea.input {
     return getAllReservations().some((r) =>
       r.id !== excludeId &&
       r.status !== "cancelled" &&
+      r.status !== "deleted" &&
       r.date === dateStr &&
       r.time === timeStr
     );
@@ -3465,6 +3466,7 @@ textarea.input {
     if (status === "confirmed") return `<span class="status-badge status-confirmed">예약 확정</span>`;
     if (status === "approved_unpaid") return `<span class="status-badge status-pending" style="background:#FFF3E6;color:#8A4A12;border:1px solid #F0D2B2;">미입금</span>`;
     if (status === "on_hold") return `<span class="status-badge status-pending" style="background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;">확인중</span>`;
+    if (status === "deleted") return `<span class="status-badge status-cancelled" style="background:#F3F4F6;color:#4B5563;">삭제됨</span>`;
     if (status === "cancelled") {
       if (cancelReason === "noshow") return `<span class="status-badge status-cancelled">(노쇼) 예약자동취소</span>`;
       if (cancelReason === "auto_timeout") return `<span class="status-badge status-cancelled">예약금 미입금취소</span>`;
@@ -4080,17 +4082,19 @@ textarea.input {
     }
 
     const cnt = {
-      all: list.length,
+      all: list.filter((r) => r.status !== "deleted").length,
       pending: list.filter((r) => r.status === "pending").length,
       approved_unpaid: list.filter((r) => r.status === "approved_unpaid").length,
       on_hold: list.filter((r) => r.status === "on_hold").length,
       confirmed: list.filter((r) => r.status === "confirmed").length,
-      cancelled: list.filter((r) => r.status === "cancelled").length
+      cancelled: list.filter((r) => r.status === "cancelled").length,
+      deleted: list.filter((r) => r.status === "deleted").length
     };
     const filter = state.adminResFilter || "all";
     const q = String(state.adminResSearch || "").trim().toLowerCase();
     const qDigits = phoneDigits(q);
     const filtered = list.filter((r) => {
+      if (filter === "all" && r.status === "deleted") return false;
       if (filter !== "all" && r.status !== filter) return false;
       if (!q) return true;
       const nameHit = String(r.name || "").toLowerCase().includes(q);
@@ -4104,7 +4108,8 @@ textarea.input {
       ["approved_unpaid", `미입금 ${cnt.approved_unpaid}`],
       ["on_hold", `보류 ${cnt.on_hold}`],
       ["confirmed", `확정 ${cnt.confirmed}`],
-      ["cancelled", `취소 ${cnt.cancelled}`]
+      ["cancelled", `취소 ${cnt.cancelled}`],
+      ["deleted", `삭제 ${cnt.deleted}`]
     ].map(([k, lbl]) => `<button type="button" class="toggle-chip ${filter === k ? "on" : ""}" data-res-filter="${k}" style="min-height:34px;font-size:12.5px;padding:0 10px;">${lbl}</button>`).join("");
 
     wrap.innerHTML = viewSwitchHtml + `
@@ -4137,12 +4142,12 @@ textarea.input {
             ${(r.status === "pending" || r.status === "on_hold") ? `<button type="button" class="primary-btn" data-adm-approve="${r.id}" style="min-height:38px;font-size:12.5px;flex:1;">승인 (미입금·타이머 시작)</button>` : ""}
             ${r.status === "approved_unpaid" ? `<button type="button" class="primary-btn" data-adm-confirm="${r.id}" style="min-height:38px;font-size:12.5px;flex:1;">입금 확인 · 확정</button>` : ""}
             ${r.status === "pending" ? `<button type="button" class="secondary-btn" data-adm-hold="${r.id}" style="min-height:38px;font-size:12.5px;">보류</button>` : ""}
-            ${r.status !== "cancelled" ? `<button type="button" class="secondary-btn" data-adm-rs="${r.id}" style="min-height:38px;font-size:12.5px;">일정 변경</button>` : ""}
-            ${r.status !== "cancelled" ? `<button type="button" class="danger-btn" data-adm-noshow="${r.id}" style="min-height:38px;font-size:12.5px;">노쇼</button>` : ""}
-            ${r.status !== "cancelled" ? `<button type="button" class="danger-btn" data-adm-cancel="${r.id}" style="min-height:38px;font-size:12.5px;">취소</button>` : ""}
-            ${r.status === "cancelled" ? `<button type="button" class="primary-btn" data-adm-restore="${r.id}" style="min-height:38px;font-size:12.5px;flex:1;">복구</button>` : ""}
+            ${r.status !== "cancelled" && r.status !== "deleted" ? `<button type="button" class="secondary-btn" data-adm-rs="${r.id}" style="min-height:38px;font-size:12.5px;">일정 변경</button>` : ""}
+            ${r.status !== "cancelled" && r.status !== "deleted" ? `<button type="button" class="danger-btn" data-adm-noshow="${r.id}" style="min-height:38px;font-size:12.5px;">노쇼</button>` : ""}
+            ${r.status !== "cancelled" && r.status !== "deleted" ? `<button type="button" class="danger-btn" data-adm-cancel="${r.id}" style="min-height:38px;font-size:12.5px;">취소</button>` : ""}
+            ${r.status === "cancelled" || r.status === "deleted" ? `<button type="button" class="primary-btn" data-adm-restore="${r.id}" style="min-height:38px;font-size:12.5px;flex:1;">복구</button>` : ""}
             ${r.status === "confirmed" ? `<button type="button" class="secondary-btn" data-adm-ics="${r.id}" style="min-height:38px;font-size:12.5px;">아이폰 캘린더 추가</button>` : ""}
-            <button type="button" class="secondary-btn" data-adm-del="${r.id}" style="min-height:38px;font-size:12.5px;">삭제</button>
+            ${r.status !== "deleted" ? `<button type="button" class="secondary-btn" data-adm-del="${r.id}" style="min-height:38px;font-size:12.5px;">삭제</button>` : `<button type="button" class="danger-btn" data-adm-perm-del="${r.id}" style="min-height:38px;font-size:12.5px;">영구 삭제</button>`}
           </div>
         </div>
       `;
@@ -4279,9 +4284,34 @@ textarea.input {
     });
     wrap.querySelectorAll("[data-adm-del]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        removeReservation(btn.getAttribute("data-adm-del"));
+        const r = readJson(KEY_RES_ITEM(btn.getAttribute("data-adm-del")), null);
+        if (!r) return;
+        r.prevStatus = r.status;
+        r.status = "deleted";
+        r.autoCancelAt = null;
+        saveReservation(r);
         renderAdminReservations();
-        showToast("내역을 삭제했어요.");
+        showToast("삭제함으로 옮겼어요. (복구 가능)");
+      });
+    });
+    wrap.querySelectorAll("[data-adm-perm-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-adm-perm-del");
+        openModal(`
+          <h3 class="modal-title">영구 삭제</h3>
+          <p class="modal-body">이 예약 내역을 완전히 삭제할까요? 삭제 후에는 복구할 수 없습니다.</p>
+          <div class="modal-actions" style="margin-top:16px;">
+            <button type="button" class="secondary-btn" id="modalCloseBtn">닫기</button>
+            <button type="button" class="danger-btn" id="modalPermDelBtn">영구 삭제</button>
+          </div>
+        `);
+        document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+        document.getElementById("modalPermDelBtn").addEventListener("click", () => {
+          removeReservation(id);
+          closeModal();
+          renderAdminReservations();
+          showToast("영구 삭제했어요.");
+        });
       });
     });
   }
