@@ -775,6 +775,7 @@ textarea.input {
   font-size: 12.5px;
   color: var(--ink-muted);
   line-height: 1.45;
+  white-space: pre-line;
 }
 
 .menu-price {
@@ -5137,7 +5138,7 @@ textarea.input {
       <div class="card" style="margin-bottom:14px;">
         <div class="card-head"><h2 class="card-title">새 시술 메뉴 추가</h2></div>
         <div class="field"><label class="field-label">메뉴 이름</label><input class="input" id="newMenuName" placeholder="예: 자연눈썹문신"></div>
-        <div class="field"><label class="field-label">설명 (선택)</label><input class="input" id="newMenuDesc" placeholder="짧은 설명"></div>
+        <div class="field"><label class="field-label">설명 (선택)</label><textarea class="input" id="newMenuDesc" rows="3" placeholder="짧은 설명 (엔터로 줄바꿈)" style="min-height:76px;padding:11px 13px;resize:vertical;line-height:1.45;"></textarea></div>
         <div class="gen-grid">
           <div class="field" style="margin:0;"><label class="field-label">가격 (숫자)</label><input class="input" id="newMenuPrice" type="number" placeholder="35000"></div>
           <div class="field" style="margin:0;"><label class="field-label">표시 문구</label><input class="input" id="newMenuPriceText" placeholder="35,000원"></div>
@@ -5230,7 +5231,7 @@ textarea.input {
           </div>
           <div class="field" style="margin:0 0 8px;">
             <label class="field-label">설명 (선택)</label>
-            <input class="input" id="editMenuDesc" value="${escapeHtml(m.desc || "")}">
+            <textarea class="input" id="editMenuDesc" rows="3" placeholder="설명 입력 (엔터로 줄바꿈)" style="min-height:84px;padding:11px 13px;resize:vertical;line-height:1.45;">${escapeHtml(m.desc || "")}</textarea>
           </div>
           <div class="field" style="margin:0 0 8px;">
             <label class="field-label">가격 (숫자 · 원)</label>
