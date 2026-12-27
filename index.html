@@ -538,11 +538,14 @@ textarea.input {
   background: var(--accent);
 }
 
-.cal-day.selected {
-  background: var(--accent);
+.cal-day.selected,
+.cal-day.selected:disabled {
+  background: var(--accent-dark);
   color: #FFFFFF;
-  font-weight: 600;
-  box-shadow: 0 6px 14px rgba(31, 28, 24, 0.22);
+  font-weight: 700;
+  opacity: 1;
+  text-decoration: none;
+  box-shadow: 0 6px 14px rgba(82, 106, 153, 0.34);
 }
 
 .cal-day.other-month {
