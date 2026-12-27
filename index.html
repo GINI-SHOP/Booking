@@ -3619,13 +3619,33 @@ textarea.input {
     });
   }
 
+  function shortGiniMenuName(name) {
+    const s = String(name || "").trim();
+    if (!s) return "";
+    if (s.includes("2인") && s.includes("펌")) return "2인펌";
+    if (s.includes("수분영양펌") || s.includes("수분펌")) return "수분펌";
+    if (s.includes("블랙톡스") || s.includes("블랙펌")) return "블랙펌";
+    if (s.includes("복구펌")) return "복구펌";
+    if (s.includes("지니펌")) return "펌";
+    if (s.includes("브로우")) return "브로우";
+    if (s.includes("틴팅")) return "틴팅";
+    if (s.includes("제거")) return "제거";
+    if (s.includes("미인점")) return "미인점";
+    if (s.includes("펌")) return "펌";
+    return s.split("(")[0].trim();
+  }
+
   function formatGiniCalTitle(r) {
-    const menus = (r.menus || []).map((m) => m.name).join(", ");
-    const prefix = menus.includes("펌") ? "펌" : (menus ? menus.split(",")[0].trim() : "예약");
+    const parts = (r.menus || []).map((m) => shortGiniMenuName(m.name)).filter(Boolean);
+    const uniq = [];
+    parts.forEach((p) => { if (!uniq.includes(p)) uniq.push(p); });
+    const prefix = uniq.length > 0 ? uniq.join("+") : "예약";
     const [hh, mm] = String(r.time || "00:00").split(":").map(Number);
     const h12 = hh === 0 ? 12 : hh > 12 ? hh - 12 : hh;
     const tLabel = mm ? `${h12}시${mm}분` : `${h12}시`;
-    return `${prefix} ${tLabel} ${r.name}님`;
+    const nm = String(r.name || "").trim();
+    const nmLabel = nm ? (nm.endsWith("님") ? nm : `${nm}님`) : "";
+    return `${prefix} ${tLabel} ${nmLabel}`.trim();
   }
 
   function downloadReservationIcs(r) {
@@ -4227,8 +4247,7 @@ textarea.input {
         const shown = items.slice(0, 3);
         const extraCount = items.length - shown.length;
         const pillsHtml = shown.map((r) => {
-          const shortTime = String(r.time || "").replace(":00", "시");
-          const label = `${shortTime} ${r.name || ""}`.trim();
+          const label = formatGiniCalTitle(r);
           return `<span class="pcal-pill" style="background:#DBEAFE;color:#1E3A8A;">${escapeHtml(label)}</span>`;
         }).join("") + (extraCount > 0 ? `<span class="pcal-pill" style="background:transparent;color:var(--ink-muted);font-weight:600;">+${extraCount}건</span>` : "");
         const numStyle = sel
