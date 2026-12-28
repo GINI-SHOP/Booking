@@ -3233,6 +3233,7 @@ textarea.input {
     const shop = getShop();
     if (!r) {
       switchView("booking");
+  trackGiniVisit();
       return;
     }
     const menuNames = r.menus.map((m) => m.name).join(", ");
@@ -5535,7 +5536,7 @@ textarea.input {
   setInterval(() => sbPullAll(sbRerenderCurrentView), 4000);
 
   // Auto-update detector for iOS Safari / Home Screen cache
-  const APP_VERSION = "20261227-1508";
+  const APP_VERSION = "20261228-1132";
   let _updateBannerShown = false;
   function showUpdateBanner(newVer) {
     if (_updateBannerShown) return;
@@ -5565,6 +5566,39 @@ textarea.input {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") checkAppVersion();
   });
+
+
+  // Silent daily visitor + referral source counter (no personal data stored)
+  function detectVisitSource() {
+    try {
+      const qs = new URLSearchParams(window.location.search || "");
+      const raw = (qs.get("src") || qs.get("utm_source") || qs.get("ref") || "").trim().toLowerCase();
+      if (["kakao", "kakaotalk", "kt", "ch", "kakaochannel"].includes(raw)) return "kakao";
+      if (["insta", "instagram", "ig"].includes(raw)) return "insta";
+      if (["blog", "naverblog"].includes(raw)) return "blog";
+      if (["naver", "place", "map", "naverplace"].includes(raw)) return "naver";
+      if (raw === "direct") return "direct";
+      const ref = (document.referrer || "").toLowerCase();
+      if (ref.includes("instagram.com")) return "insta";
+      if (ref.includes("kakao.com") || ref.includes("kakaotalk")) return "kakao";
+      if (ref.includes("blog.naver.com")) return "blog";
+      if (ref.includes("naver.com")) return "naver";
+    } catch (_) {}
+    return "direct";
+  }
+  function trackGiniVisit() {
+    try {
+      const nowKst = new Date(Date.now() + 9 * 3600 * 1000);
+      const dayKey = nowKst.toISOString().slice(0, 10);
+      const flagKey = "gini_visit_logged_" + dayKey;
+      if (window.localStorage.getItem(flagKey) === "1") return;
+      const src = detectVisitSource();
+      window.localStorage.setItem(flagKey, "1");
+      sbRpc("gini_track_visit", { p_source: src }).catch(() => {
+        try { window.localStorage.removeItem(flagKey); } catch (_) {}
+      });
+    } catch (_) {}
+  }
 
   // Boot
   sweepExpiredReservations();

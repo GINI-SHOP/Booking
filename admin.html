@@ -2032,16 +2032,18 @@ textarea.input {
     </div>
     <h1 class="page-title" style="margin-bottom:16px;">관리자 모드</h1>
 
-    <div class="tab-bar" style="gap:3px;">
-      <button type="button" class="tab-btn active" data-admin-tab="reservations" style="font-size:11.5px;padding:0 2px;">예약</button>
-      <button type="button" class="tab-btn" data-admin-tab="personalCal" style="font-size:11.5px;padding:0 2px;">개인달력</button>
-      <button type="button" class="tab-btn" data-admin-tab="schedule" style="font-size:11.5px;padding:0 2px;">휴무·시간</button>
-      <button type="button" class="tab-btn" data-admin-tab="menus" style="font-size:11.5px;padding:0 2px;">메뉴</button>
-      <button type="button" class="tab-btn" data-admin-tab="notices" style="font-size:11.5px;padding:0 2px;">공지</button>
-      <button type="button" class="tab-btn" data-admin-tab="settings" style="font-size:11.5px;padding:0 2px;">설정</button>
+    <div class="tab-bar" style="gap:4px;display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;">
+      <button type="button" class="tab-btn active" data-admin-tab="reservations" style="font-size:11.5px;padding:0 10px;flex:0 0 auto;white-space:nowrap;">예약</button>
+      <button type="button" class="tab-btn" data-admin-tab="visits" style="font-size:11.5px;padding:0 10px;flex:0 0 auto;white-space:nowrap;">방문</button>
+      <button type="button" class="tab-btn" data-admin-tab="personalCal" style="font-size:11.5px;padding:0 10px;flex:0 0 auto;white-space:nowrap;">개인달력</button>
+      <button type="button" class="tab-btn" data-admin-tab="schedule" style="font-size:11.5px;padding:0 10px;flex:0 0 auto;white-space:nowrap;">휴무·시간</button>
+      <button type="button" class="tab-btn" data-admin-tab="menus" style="font-size:11.5px;padding:0 10px;flex:0 0 auto;white-space:nowrap;">메뉴</button>
+      <button type="button" class="tab-btn" data-admin-tab="notices" style="font-size:11.5px;padding:0 10px;flex:0 0 auto;white-space:nowrap;">공지</button>
+      <button type="button" class="tab-btn" data-admin-tab="settings" style="font-size:11.5px;padding:0 10px;flex:0 0 auto;white-space:nowrap;">설정</button>
     </div>
 
     <div id="adminTabReservations"></div>
+    <div id="adminTabVisits" class="hidden"></div>
     <div id="adminTabPersonalCal" class="hidden"></div>
     <div id="adminTabSchedule" class="hidden"></div>
     <div id="adminTabMenus" class="hidden"></div>
@@ -3982,11 +3984,199 @@ textarea.input {
     });
   });
 
+
+  const VISIT_SOURCE_META = [
+    { key: "kakao", label: "카카오톡 채널", color: "#E6B800", bg: "#FFF9E0" },
+    { key: "insta", label: "인스타그램", color: "#C85A8F", bg: "#FDF0F6" },
+    { key: "blog", label: "네이버 블로그", color: "#2DA44E", bg: "#ECFDF3" },
+    { key: "naver", label: "네이버·플레이스", color: "#03A94D", bg: "#EFFAF3" },
+    { key: "direct", label: "직접·기타", color: "#526A99", bg: "#EEF2F9" }
+  ];
+  let _visitsPeriod = "today";
+
+  function loadAllVisitDocs() {
+    const docs = [];
+    try {
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i);
+        if (!k || !k.startsWith("gini_v1_visits_")) continue;
+        const raw = window.localStorage.getItem(k);
+        if (!raw) continue;
+        const d = JSON.parse(raw);
+        if (d && d.date) {
+          docs.push({
+            date: String(d.date),
+            total: Number(d.total || 0),
+            sources: (d.sources && typeof d.sources === "object") ? d.sources : {}
+          });
+        }
+      }
+    } catch (_) {}
+    docs.sort((a, b) => a.date.localeCompare(b.date));
+    return docs;
+  }
+
+  function renderAdminVisits() {
+    const el = document.getElementById("adminTabVisits");
+    if (!el) return;
+    const docs = loadAllVisitDocs();
+    const kstNow = new Date(Date.now() + 9 * 3600 * 1000);
+    const todayStr = kstNow.toISOString().slice(0, 10);
+    const ymStr = todayStr.slice(0, 7);
+
+    let todayTotal = 0;
+    let monthTotal = 0;
+    let allTotal = 0;
+    const srcTotals = { kakao: 0, insta: 0, blog: 0, naver: 0, direct: 0 };
+    const docMap = {};
+
+    docs.forEach((d) => {
+      docMap[d.date] = d;
+      allTotal += d.total;
+      if (d.date === todayStr) todayTotal += d.total;
+      if (d.date.startsWith(ymStr)) monthTotal += d.total;
+      const include =
+        _visitsPeriod === "today" ? d.date === todayStr :
+        _visitsPeriod === "month" ? d.date.startsWith(ymStr) : true;
+      if (include) {
+        Object.keys(d.sources || {}).forEach((sk) => {
+          const norm = Object.prototype.hasOwnProperty.call(srcTotals, sk) ? sk : "direct";
+          srcTotals[norm] += Number(d.sources[sk] || 0);
+        });
+      }
+    });
+
+    const activeTotal = _visitsPeriod === "today" ? todayTotal : (_visitsPeriod === "month" ? monthTotal : allTotal);
+
+    const last7 = [];
+    for (let i = 6; i >= 0; i--) {
+      const dt = new Date(kstNow.getTime() - i * 86400 * 1000);
+      const key = dt.toISOString().slice(0, 10);
+      last7.push({
+        key,
+        label: `${dt.getUTCMonth() + 1}/${dt.getUTCDate()}`,
+        count: docMap[key] ? docMap[key].total : 0
+      });
+    }
+    const max7 = Math.max(1, ...last7.map((x) => x.count));
+
+    const sourceRowsHtml = VISIT_SOURCE_META.map((m) => {
+      const cnt = srcTotals[m.key] || 0;
+      const pct = activeTotal > 0 ? Math.round((cnt / activeTotal) * 100) : 0;
+      return `
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+            <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);">
+              <span style="width:8px;height:8px;border-radius:999px;background:${m.color};display:inline-block;"></span>
+              ${m.label}
+            </span>
+            <span style="font-weight:700;color:var(--ink);">${cnt}명 <span style="font-weight:500;color:var(--ink-muted);font-size:12px;">(${pct}%)</span></span>
+          </div>
+          <div style="height:8px;border-radius:999px;background:var(--surface-muted,#F1F4F9);overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:${m.color};border-radius:999px;transition:width .25s ease;"></div>
+          </div>
+        </div>`;
+    }).join("");
+
+    const chart7Html = last7.map((d) => {
+      const h = Math.max(d.count > 0 ? 12 : 4, Math.round((d.count / max7) * 68));
+      const isToday = d.key === todayStr;
+      return `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;">
+          <span style="font-size:11px;font-weight:${isToday ? "700" : "500"};color:${isToday ? "var(--accent,#526A99)" : "var(--ink-muted)"};">${d.count}</span>
+          <div style="width:100%;max-width:26px;height:${h}px;border-radius:6px 6px 3px 3px;background:${isToday ? "var(--accent,#526A99)" : "#C7D4EC"};"></div>
+          <span style="font-size:10.5px;color:${isToday ? "var(--ink)" : "var(--ink-muted)"};font-weight:${isToday ? "700" : "500"};">${d.label}</span>
+        </div>`;
+    }).join("");
+
+    const shareLinks = [
+      { label: "카카오톡 채널", url: "https://gini-shop.github.io/Booking/?src=kakao" },
+      { label: "인스타그램", url: "https://gini-shop.github.io/Booking/?src=insta" },
+      { label: "네이버 블로그", url: "https://gini-shop.github.io/Booking/?src=blog" },
+      { label: "네이버 플레이스", url: "https://gini-shop.github.io/Booking/?src=naver" }
+    ];
+    const linksHtml = shareLinks.map((lk) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-elev,#FFFFFF);margin-bottom:7px;">
+        <div style="min-width:0;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--ink);">${lk.label}</div>
+          <div style="font-size:11px;color:var(--ink-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${lk.url}</div>
+        </div>
+        <button type="button" class="secondary-btn" data-copy-visit-url="${lk.url}" style="padding:6px 10px;font-size:12px;height:30px;flex-shrink:0;">복사</button>
+      </div>`).join("");
+
+    const periodBtnStyle = (active) =>
+      `flex:1;height:32px;border-radius:999px;border:1px solid ${active ? "var(--accent,#526A99)" : "var(--line)"};background:${active ? "var(--accent,#526A99)" : "#FFFFFF"};color:${active ? "#FFFFFF" : "var(--ink-muted)"};font-size:12px;font-weight:700;cursor:pointer;`;
+
+    el.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,#95ACD8,#526A99);color:#FFFFFF;">
+          <div style="font-size:12px;opacity:.9;">오늘 방문자</div>
+          <div style="font-size:24px;font-weight:800;margin-top:4px;">${todayTotal}<span style="font-size:13px;font-weight:600;margin-left:3px;">명</span></div>
+        </div>
+        <div style="padding:14px;border-radius:14px;background:var(--surface-elev,#FFFFFF);border:1px solid var(--line);">
+          <div style="font-size:12px;color:var(--ink-muted);">이번 달 누적</div>
+          <div style="font-size:24px;font-weight:800;color:var(--ink);margin-top:4px;">${monthTotal}<span style="font-size:13px;font-weight:600;color:var(--ink-muted);margin-left:3px;">명</span></div>
+        </div>
+      </div>
+
+      <div style="padding:14px;border-radius:14px;background:var(--surface-elev,#FFFFFF);border:1px solid var(--line);margin-bottom:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-size:14px;font-weight:700;color:var(--ink);">어디를 통해 왔는지</div>
+          <span style="font-size:12px;font-weight:700;color:var(--accent,#526A99);">총 ${activeTotal}명</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <button type="button" data-visits-period="today" style="${periodBtnStyle(_visitsPeriod === "today")}">오늘</button>
+          <button type="button" data-visits-period="month" style="${periodBtnStyle(_visitsPeriod === "month")}">이번 달</button>
+          <button type="button" data-visits-period="all" style="${periodBtnStyle(_visitsPeriod === "all")}">전체</button>
+        </div>
+        ${activeTotal === 0 ? `<div style="font-size:12.5px;color:var(--ink-muted);padding:10px 0;text-align:center;">아직 집계된 방문 기록이 없어요.<br>아래 채널 링크로 들어오면 바로 쌓여요!</div>` : sourceRowsHtml}
+      </div>
+
+      <div style="padding:14px;border-radius:14px;background:var(--surface-elev,#FFFFFF);border:1px solid var(--line);margin-bottom:12px;">
+        <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:10px;">최근 7일 방문자</div>
+        <div style="display:flex;align-items:flex-end;gap:6px;height:112px;padding-top:6px;">
+          ${chart7Html}
+        </div>
+      </div>
+
+      <div style="padding:14px;border-radius:14px;background:var(--surface-elev,#FFFFFF);border:1px solid var(--line);">
+        <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px;">채널별 전용 링크</div>
+        <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:10px;">각 채널 프로필에 아래 링크를 넣으면 유입 경로가 100% 정확하게 잡혀요.</div>
+        ${linksHtml}
+      </div>
+    `;
+
+    el.querySelectorAll("[data-visits-period]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        _visitsPeriod = btn.getAttribute("data-visits-period") || "today";
+        renderAdminVisits();
+      });
+    });
+    el.querySelectorAll("[data-copy-visit-url]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const url = btn.getAttribute("data-copy-visit-url") || "";
+        try {
+          await navigator.clipboard.writeText(url);
+          if (typeof showToast === "function") showToast("링크를 복사했어요!");
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (typeof showToast === "function") showToast("링크를 복사했어요!");
+        }
+      });
+    });
+  }
+
   function renderAdmin() {
     document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-admin-tab") === state.adminTab);
     });
     document.getElementById("adminTabReservations").classList.toggle("hidden", state.adminTab !== "reservations");
+    document.getElementById("adminTabVisits").classList.toggle("hidden", state.adminTab !== "visits");
     document.getElementById("adminTabPersonalCal").classList.toggle("hidden", state.adminTab !== "personalCal");
     document.getElementById("adminTabSchedule").classList.toggle("hidden", state.adminTab !== "schedule");
     document.getElementById("adminTabMenus").classList.toggle("hidden", state.adminTab !== "menus");
@@ -3996,6 +4186,7 @@ textarea.input {
     if (syncBar) syncBar.classList.toggle("hidden", state.adminTab !== "reservations" && state.adminTab !== "personalCal");
 
     if (state.adminTab === "reservations") renderAdminReservations();
+    if (state.adminTab === "visits") renderAdminVisits();
     if (state.adminTab === "personalCal") {
       renderAdminPersonalCal();
       fetchPersonalCalendar();
@@ -5530,6 +5721,7 @@ textarea.input {
     if (state.view === "lookup") renderLookupResults();
     if (state.view === "admin") {
       if (state.adminTab === "reservations") renderAdminReservations();
+      else if (state.adminTab === "visits") renderAdminVisits();
       else if (state.adminTab === "schedule") renderAdminSchedule();
       else if (state.adminTab === "menus") renderAdminMenus();
       else if (state.adminTab === "notices") renderAdminNotices();
@@ -5546,7 +5738,7 @@ textarea.input {
   if (_admTopNav) _admTopNav.style.display = "none";
 
   // Auto-update detector for iOS Safari / Home Screen cache
-  const APP_VERSION = "20261227-1508";
+  const APP_VERSION = "20261228-1132";
   let _updateBannerShown = false;
   function showUpdateBanner(newVer) {
     if (_updateBannerShown) return;
