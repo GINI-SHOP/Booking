@@ -1900,6 +1900,16 @@ textarea.input {
           </label>
           <input class="input" id="custPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" autocomplete="tel">
         </div>
+        <div class="field" id="visitTypeField">
+          <label class="field-label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 6L9 17l-5-5"/></svg>
+            방문 여부
+          </label>
+          <div class="sub-tab-row" style="margin:2px 0 0;">
+            <button type="button" class="sub-tab-btn" id="visitTypeNewBtn" data-visit-type="new">신규 (첫 방문)</button>
+            <button type="button" class="sub-tab-btn" id="visitTypeReturningBtn" data-visit-type="returning">재방문</button>
+          </div>
+        </div>
       </div>
 
       <!-- Step 2: Date -->
@@ -2764,6 +2774,7 @@ textarea.input {
     consentPolicy: false,
     consentDeposit: false,
     depositMethod: "bank",
+    visitType: null,
     policyAnswer: "",
     depositAnswer: "",
     customerNote: "",
@@ -3149,6 +3160,32 @@ textarea.input {
     syncLookupBtn();
   });
 
+  function visitTypeBadge(vt, small) {
+    if (vt === "new") {
+      const fs = small ? "10.5px" : "11px";
+      const pad = small ? "1px 6px" : "1px 7px";
+      return ` <span style="display:inline-flex;align-items:center;padding:${pad};border-radius:999px;background:#DBEAFE;color:#1D4ED8;font-size:${fs};font-weight:700;vertical-align:middle;">신규</span>`;
+    }
+    if (vt === "returning") {
+      const fs = small ? "10.5px" : "11px";
+      const pad = small ? "1px 6px" : "1px 7px";
+      return ` <span style="display:inline-flex;align-items:center;padding:${pad};border-radius:999px;background:#DCFCE7;color:#15803D;font-size:${fs};font-weight:700;vertical-align:middle;">재방문</span>`;
+    }
+    return "";
+  }
+  function syncVisitTypeButtons() {
+    const newBtn = document.getElementById("visitTypeNewBtn");
+    const retBtn = document.getElementById("visitTypeReturningBtn");
+    if (newBtn) newBtn.classList.toggle("active", state.visitType === "new");
+    if (retBtn) retBtn.classList.toggle("active", state.visitType === "returning");
+  }
+  document.querySelectorAll("[data-visit-type]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.visitType = btn.getAttribute("data-visit-type") === "returning" ? "returning" : "new";
+      syncVisitTypeButtons();
+    });
+  });
+
   // Submit booking
   document.getElementById("submitBookingBtn").addEventListener("click", () => {
     const name = document.getElementById("custName").value.trim();
@@ -3163,6 +3200,12 @@ textarea.input {
     if (!/^010\d{8}$/.test(digits)) {
       showToast("휴대폰 번호 11자리(010-0000-0000)를 정확히 입력해 주세요.");
       document.getElementById("custPhone").focus();
+      return;
+    }
+    if (!state.visitType) {
+      showToast("신규 / 재방문 여부를 선택해 주세요.");
+      const vtEl = document.getElementById("visitTypeField");
+      if (vtEl && vtEl.scrollIntoView) vtEl.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     if (!state.selectedDate) {
@@ -3214,6 +3257,7 @@ textarea.input {
       id,
       name,
       phone,
+      visitType: state.visitType,
       date: state.selectedDate,
       time: extraSelected ? (customTimeClean ? `${extraTimePick} (그 외 · ${customTimeClean})` : `${extraTimePick}`) : state.selectedTime,
       isExtraRequest: extraSelected,
@@ -3269,6 +3313,7 @@ textarea.input {
           <div class="receipt-list" style="margin:0;border:0;padding:0;gap:10px;">
             <div class="receipt-row"><span class="receipt-key">예약자</span><span class="receipt-val">${escapeHtml(r.name)}</span></div>
             <div class="receipt-row"><span class="receipt-key">연락처</span><span class="receipt-val">${escapeHtml(r.phone)}</span></div>
+            ${r.visitType ? `<div class="receipt-row"><span class="receipt-key">방문 여부</span><span class="receipt-val">${visitTypeBadge(r.visitType, false)}</span></div>` : ""}
             <div class="receipt-row"><span class="receipt-key">날짜</span><span class="receipt-val">${fmtDateKo(r.date)}</span></div>
             <div class="receipt-row"><span class="receipt-key">시간</span><span class="receipt-val">${escapeHtml(r.time)}</span></div>
             <div class="receipt-row"><span class="receipt-key">시술 메뉴</span><span class="receipt-val">${escapeHtml(menuNames)}</span></div>
@@ -3407,6 +3452,8 @@ textarea.input {
           state.extraSelectedTime = null;
           state.customTimeText = "";
           state.selectedMenus = [];
+          state.visitType = null;
+          if (typeof syncVisitTypeButtons === "function") syncVisitTypeButtons();
           state.consentPolicy = false;
           state.consentDeposit = false;
           state.policyAnswer = "";
@@ -3493,6 +3540,7 @@ textarea.input {
           <div class="receipt-list" style="margin:0;border:0;padding:0;gap:10px;">
             <div class="receipt-row"><span class="receipt-key">예약자</span><span class="receipt-val">${escapeHtml(r.name)}</span></div>
             <div class="receipt-row"><span class="receipt-key">연락처</span><span class="receipt-val">${escapeHtml(r.phone)}</span></div>
+            ${r.visitType ? `<div class="receipt-row"><span class="receipt-key">방문 여부</span><span class="receipt-val">${visitTypeBadge(r.visitType, false)}</span></div>` : ""}
             <div class="receipt-row"><span class="receipt-key">날짜</span><span class="receipt-val">${fmtDateKo(r.date)}</span></div>
             <div class="receipt-row"><span class="receipt-key">시간</span><span class="receipt-val">${escapeHtml(r.time)}</span></div>
             <div class="receipt-row"><span class="receipt-key">시술 메뉴</span><span class="receipt-val">${escapeHtml(menuNames)}</span></div>
@@ -3788,6 +3836,7 @@ textarea.input {
         <div class="receipt-list" style="margin:0;border:0;padding:0;gap:10px;">
           <div class="receipt-row"><span class="receipt-key">예약자</span><span class="receipt-val">${escapeHtml(r.name)}</span></div>
           <div class="receipt-row"><span class="receipt-key">연락처</span><span class="receipt-val">${escapeHtml(r.phone)}</span></div>
+          ${r.visitType ? `<div class="receipt-row"><span class="receipt-key">방문 여부</span><span class="receipt-val">${visitTypeBadge(r.visitType, false)}</span></div>` : ""}
           <div class="receipt-row"><span class="receipt-key">날짜</span><span class="receipt-val">${fmtDateKo(r.date)}</span></div>
           <div class="receipt-row"><span class="receipt-key">시간</span><span class="receipt-val">${escapeHtml(r.time)}</span></div>
           <div class="receipt-row"><span class="receipt-key">시술</span><span class="receipt-val">${escapeHtml(r.menus.map((m) => m.name).join(", "))}</span></div>
@@ -4493,7 +4542,7 @@ textarea.input {
           ${todayList.length === 0 ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">오늘 확정된 예약이 없어요.</p>` : `<div style="display:flex;flex-direction:column;gap:6px;">${todayList.map((r) => `
             <button type="button" data-conf-day="${r.date}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:left;cursor:pointer;">
               <div style="min-width:0;flex:1;">
-                <div style="font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.time)} · ${escapeHtml(r.name)} <span style="font-weight:600;color:var(--accent-dark);">(${escapeHtml(r.menus.map((m) => m.name).join(", "))})</span>${r.depositMethod === "siru" ? ` <span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:10.5px;font-weight:700;vertical-align:middle;">시루</span>` : ""}</div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.time)} · ${escapeHtml(r.name)} <span style="font-weight:600;color:var(--accent-dark);">(${escapeHtml(r.menus.map((m) => m.name).join(", "))})</span>${visitTypeBadge(r.visitType, true)}${r.depositMethod === "siru" ? ` <span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:10.5px;font-weight:700;vertical-align:middle;">시루</span>` : ""}</div>
               </div>
             </button>
           `).join("")}</div>`}
@@ -4557,7 +4606,7 @@ textarea.input {
           ${items.length === 0 ? `<p style="margin:0;font-size:13.5px;color:var(--ink-muted);">확정된 예약이 없어요.</p>` : `<div class="res-list">` + items.map((r) => `
             <div class="res-card" style="padding:12px;">
               <div class="res-head" style="margin-bottom:6px;">
-                <span class="res-id">${escapeHtml(r.time)} · ${escapeHtml(r.name)} (${escapeHtml(r.phone)})${r.depositMethod === "siru" ? ` <span style="display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:11px;font-weight:700;vertical-align:middle;">예약금 시루</span>` : ""}</span>
+                <span class="res-id">${escapeHtml(r.time)} · ${escapeHtml(r.name)} (${escapeHtml(r.phone)})${visitTypeBadge(r.visitType, false)}${r.depositMethod === "siru" ? ` <span style="display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:11px;font-weight:700;vertical-align:middle;">예약금 시루</span>` : ""}</span>
                 <span class="status-badge status-confirmed">예약 확정</span>
               </div>
               <div style="font-size:13px;color:var(--ink-muted);">${escapeHtml(r.menus.map((m) => m.name).join(", "))} · ${escapeHtml(r.totalText)}</div>
@@ -4683,6 +4732,7 @@ textarea.input {
             <div class="receipt-row"><span class="receipt-key">일시</span><span class="receipt-val">${fmtDateKo(r.date)} · ${escapeHtml(r.time)}</span></div>
             <div class="receipt-row"><span class="receipt-key">시술</span><span class="receipt-val">${escapeHtml(r.menus.map((m) => m.name).join(", "))}</span></div>
             <div class="receipt-row"><span class="receipt-key">금액</span><span class="receipt-val">${escapeHtml(r.totalText)}</span></div>
+            ${r.visitType ? `<div class="receipt-row"><span class="receipt-key">방문 여부</span><span class="receipt-val">${visitTypeBadge(r.visitType, false)}</span></div>` : ""}
             ${r.depositMethod === "siru" ? `<div class="receipt-row"><span class="receipt-key">예약금</span><span class="receipt-val"><span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:12px;font-weight:700;">시루결제</span></span></div>` : ""}
             ${r.policyAnswer ? `<div class="receipt-row"><span class="receipt-key">안내 답변</span><span class="receipt-val">${escapeHtml(r.policyAnswer)}</span></div>` : ""}
             ${r.depositAnswer ? `<div class="receipt-row"><span class="receipt-key">입금 답변</span><span class="receipt-val">${escapeHtml(r.depositAnswer)}</span></div>` : ""}
@@ -5738,7 +5788,7 @@ textarea.input {
   if (_admTopNav) _admTopNav.style.display = "none";
 
   // Auto-update detector for iOS Safari / Home Screen cache
-  const APP_VERSION = "20261228-1132";
+  const APP_VERSION = "20261228-2129";
   let _updateBannerShown = false;
   function showUpdateBanner(newVer) {
     if (_updateBannerShown) return;
