@@ -161,6 +161,8 @@ button:disabled {
   display: flex;
   flex-direction: column;
   line-height: 1.15;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .brand-ko {
@@ -173,11 +175,12 @@ button:disabled {
 
 .brand-en {
   font-family: var(--font-body);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.12em;
   color: var(--accent);
   margin-top: 2px;
+  white-space: nowrap;
 }
 
 .header-actions {
@@ -5794,7 +5797,7 @@ textarea.input {
   if (_admTopNav) _admTopNav.style.display = "none";
 
   // Auto-update detector for iOS Safari / Home Screen cache
-  const APP_VERSION = "20261228-2229";
+  const APP_VERSION = "20261228-2233";
   let _updateBannerShown = false;
   function showUpdateBanner(newVer) {
     if (_updateBannerShown) return;
