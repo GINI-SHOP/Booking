@@ -37,7 +37,7 @@ begin
   from public.gini_kv
   where key = v_key;
 
-  if v_doc is null or jsonb_typeof(v_doc) <> 'object' then
+  if v_doc is null then
     v_doc := jsonb_build_object('date', v_date, 'total', 0, 'sources', '{}'::jsonb);
   end if;
 
