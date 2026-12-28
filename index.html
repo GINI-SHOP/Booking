@@ -4531,7 +4531,7 @@ textarea.input {
         return `
         <div class="res-card">
           <div class="res-head">
-            <span class="res-id">${escapeHtml(r.id)} · ${escapeHtml(r.name)} (${escapeHtml(r.phone)})</span>
+            <span class="res-id" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--ink);font-weight:700;font-size:14px;">${visitTypeBadge(r.visitType, false).trim()}<span>${escapeHtml(r.name)} <span style="font-weight:500;color:var(--ink-muted);font-size:12.5px;">(${escapeHtml(r.phone)})</span></span></span>
             <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
               ${r.policyRead ? `<span class="read-badge">안내 확인 완료</span>` : ""}
               ${statusBadgeHtml(r.status, r.cancelReason)}
@@ -4541,7 +4541,6 @@ textarea.input {
             <div class="receipt-row"><span class="receipt-key">일시</span><span class="receipt-val">${fmtDateKo(r.date)} · ${escapeHtml(r.time)}</span></div>
             <div class="receipt-row"><span class="receipt-key">시술</span><span class="receipt-val">${escapeHtml(r.menus.map((m) => m.name).join(", "))}</span></div>
             <div class="receipt-row"><span class="receipt-key">금액</span><span class="receipt-val">${escapeHtml(r.totalText)}</span></div>
-            ${r.visitType ? `<div class="receipt-row"><span class="receipt-key">방문 여부</span><span class="receipt-val">${visitTypeBadge(r.visitType, false)}</span></div>` : ""}
             ${r.depositMethod === "siru" ? `<div class="receipt-row"><span class="receipt-key">예약금</span><span class="receipt-val"><span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:12px;font-weight:700;">시루결제</span></span></div>` : ""}
             ${r.policyAnswer ? `<div class="receipt-row"><span class="receipt-key">안내 답변</span><span class="receipt-val">${escapeHtml(r.policyAnswer)}</span></div>` : ""}
             ${r.depositAnswer ? `<div class="receipt-row"><span class="receipt-key">입금 답변</span><span class="receipt-val">${escapeHtml(r.depositAnswer)}</span></div>` : ""}
@@ -5593,7 +5592,7 @@ textarea.input {
   setInterval(() => sbPullAll(sbRerenderCurrentView), 4000);
 
   // Auto-update detector for iOS Safari / Home Screen cache
-  const APP_VERSION = "20261228-2131";
+  const APP_VERSION = "20261228-2134";
   let _updateBannerShown = false;
   function showUpdateBanner(newVer) {
     if (_updateBannerShown) return;
