@@ -3287,7 +3287,6 @@ textarea.input {
     const shop = getShop();
     if (!r) {
       switchView("booking");
-  trackGiniVisit();
       return;
     }
     const menuNames = r.menus.map((m) => m.name).join(", ");
@@ -5597,7 +5596,7 @@ textarea.input {
   setInterval(() => sbPullAll(sbRerenderCurrentView), 4000);
 
   // Auto-update detector for iOS Safari / Home Screen cache
-  const APP_VERSION = "20261229-1411";
+  const APP_VERSION = "20261230-0108";
   let _updateBannerShown = false;
   function showUpdateBanner(newVer) {
     if (_updateBannerShown) return;
@@ -5665,6 +5664,7 @@ textarea.input {
   sweepExpiredReservations();
   applyShopBrand();
   switchView("booking");
+  trackGiniVisit();
 })();
 </script>
 </body>
