@@ -435,7 +435,7 @@ button:disabled {
   border-radius: var(--radius-sm);
   border: 1px solid var(--line-strong);
   background: var(--surface-elev);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
   outline: none;
@@ -1901,7 +1901,7 @@ textarea.input {
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.87 3.13-7 7-7s7 3.13 7 7"/></svg>
             이름
           </label>
-          <input class="input" id="custName" type="text" placeholder="예약자 성함" autocomplete="name">
+          <input class="input" id="custName" type="text" placeholder="예약자 성함" autocomplete="name" autocorrect="off" autocapitalize="none" spellcheck="false">
         </div>
         <div class="field">
           <label class="field-label" for="custPhone">
@@ -5769,6 +5769,10 @@ textarea.input {
   }
 
   function sbRerenderCurrentView() {
+    const _ae = document.activeElement;
+    if (state.view === "booking" && _ae && (_ae.tagName === "INPUT" || _ae.tagName === "TEXTAREA" || _ae.tagName === "SELECT")) {
+      return;
+    }
     applyThemeAccent();
     renderShopHero();
     renderNoticeBanner();
@@ -5795,7 +5799,7 @@ textarea.input {
   if (_admTopNav) _admTopNav.style.display = "none";
 
   // Auto-update detector for iOS Safari / Home Screen cache
-  const APP_VERSION = "20261229-1352";
+  const APP_VERSION = "20261229-1411";
   let _updateBannerShown = false;
   function showUpdateBanner(newVer) {
     if (_updateBannerShown) return;
