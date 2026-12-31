@@ -2278,6 +2278,7 @@ textarea.input {
     weekendRemovedSlots: [],
     dateSlotOverrides: {}, // { "YYYY-MM-DD": ["10:00", ...] }
     dateRemovedOverrides: {}, // { "YYYY-MM-DD": ["17:00", ...] }
+    dateAddedOverrides: {}, // { "YYYY-MM-DD": ["12:00", ...] }
     weekdayOpen: "10:00",
     weekdayClose: "17:00",
     weekendOpen: "10:00",
@@ -2377,6 +2378,7 @@ textarea.input {
       weekendRemovedSlots: Array.isArray(saved.weekendRemovedSlots) ? saved.weekendRemovedSlots : [],
       dateSlotOverrides: saved.dateSlotOverrides && typeof saved.dateSlotOverrides === "object" ? saved.dateSlotOverrides : {},
       dateRemovedOverrides: saved.dateRemovedOverrides && typeof saved.dateRemovedOverrides === "object" ? saved.dateRemovedOverrides : {},
+      dateAddedOverrides: saved.dateAddedOverrides && typeof saved.dateAddedOverrides === "object" ? saved.dateAddedOverrides : {},
       weekdayOpen: saved.weekdayOpen || DEFAULT_SCHEDULE.weekdayOpen,
       weekdayClose: saved.weekdayClose || DEFAULT_SCHEDULE.weekdayClose,
       weekendOpen: saved.weekendOpen || DEFAULT_SCHEDULE.weekendOpen,
@@ -3007,8 +3009,11 @@ textarea.input {
     const basePool = (isWknd ? (schedule.weekendSlots || schedule.timeSlots || []) : (schedule.weekdaySlots || schedule.timeSlots || []))
       .filter((t) => !isInLunchBreak(t, schedule) && !extraSlotSet.has(t));
     const removedForDate = new Set((schedule.dateRemovedOverrides && schedule.dateRemovedOverrides[state.selectedDate]) || []);
+    const addedForDate = (schedule.dateAddedOverrides && Array.isArray(schedule.dateAddedOverrides[state.selectedDate]))
+      ? schedule.dateAddedOverrides[state.selectedDate].filter((t) => !extraSlotSet.has(t))
+      : [];
     const activeSet = new Set(activeSlots);
-    const slots = Array.from(new Set([...basePool, ...activeSlots]))
+    const slots = Array.from(new Set([...basePool, ...activeSlots, ...addedForDate]))
       .filter((t) => !removedForDate.has(t))
       .sort();
     hint.textContent = fmtDateKo(state.selectedDate);
@@ -5596,7 +5601,7 @@ textarea.input {
   setInterval(() => sbPullAll(sbRerenderCurrentView), 4000);
 
   // Auto-update detector for iOS Safari / Home Screen cache
-  const APP_VERSION = "20261230-0108";
+  const APP_VERSION = "20261231-1120";
   let _updateBannerShown = false;
   function showUpdateBanner(newVer) {
     if (_updateBannerShown) return;
