@@ -3397,14 +3397,17 @@ textarea.input {
           <div class="consent-divider"></div>
 
           <div class="field" style="margin-bottom:4px;">
-            <label class="field-label" for="customerNoteInput">추가 메모 (선택)</label>
-            <input class="input" id="customerNoteInput" type="text" placeholder="전달할 내용이 있다면 적어주세요" value="${escapeHtml(state.customerNote)}">
+            <label class="field-label" for="customerNoteInput" id="customerNoteLabel">${state.depositMethod === "siru" ? `추가 메모 <span style="color:#DC2626;font-weight:700;">(필수 · '시루결제' 입력)</span>` : "추가 메모 (선택)"}</label>
+            <input class="input" id="customerNoteInput" type="text" placeholder="${state.depositMethod === "siru" ? "'시루결제'라고 적어주세요" : "전달할 내용이 있다면 적어주세요"}" value="${escapeHtml(state.customerNote)}">
+            <p id="siruMemoWarn" style="display:none;margin:6px 0 0;font-size:12.5px;font-weight:600;color:#DC2626;">시루결제를 선택하셨다면 위 메모 칸에 '시루결제'라고 적어주세요.</p>
           </div>
 
           <button type="button" class="primary-btn full" id="finalSubmitBtn" style="margin-top:16px;" ${ready ? "" : "disabled"}>예약 신청 완료하기</button>
         </div>
       </div>
     `;
+
+    const isSiruMemoMissing = () => state.depositMethod === "siru" && !String(state.customerNote || "").includes("시루결제");
 
     document.querySelectorAll("[data-dep-method]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -3425,10 +3428,40 @@ textarea.input {
 
     document.getElementById("customerNoteInput").addEventListener("input", (e) => {
       state.customerNote = e.target.value;
+      const warnEl = document.getElementById("siruMemoWarn");
+      if (!isSiruMemoMissing()) {
+        e.target.style.borderColor = "";
+        if (warnEl) warnEl.style.display = "none";
+      }
     });
 
     document.getElementById("finalSubmitBtn").addEventListener("click", () => {
       if (!isReviewReady()) return;
+      if (isSiruMemoMissing()) {
+        const noteEl = document.getElementById("customerNoteInput");
+        const warnEl = document.getElementById("siruMemoWarn");
+        if (noteEl) noteEl.style.borderColor = "#DC2626";
+        if (warnEl) warnEl.style.display = "block";
+        openModal(`
+          <h3 class="modal-title" style="margin-bottom:8px;">시루결제 메모 안내</h3>
+          <p class="modal-desc" style="margin-bottom:16px;line-height:1.55;">시루결제를 선택하셨어요.<br>아래 <strong>추가 메모</strong> 칸에 <strong>'시루결제'</strong>라고 적어주셔야<br>다음 화면으로 넘어갈 수 있어요.</p>
+          <div class="modal-actions">
+            <button type="button" class="primary-btn" id="siruMemoModalOk" style="width:100%;">메모 적기</button>
+          </div>
+        `);
+        const okBtn = document.getElementById("siruMemoModalOk");
+        if (okBtn) {
+          okBtn.addEventListener("click", () => {
+            closeModal();
+            const target = document.getElementById("customerNoteInput");
+            if (target) {
+              target.scrollIntoView({ behavior: "smooth", block: "center" });
+              setTimeout(() => target.focus(), 180);
+            }
+          });
+        }
+        return;
+      }
       if (!r.isExtraRequest && isDateBookedSlot(r.date, r.time, null)) {
         showToast("방금 마감된 시간이에요. 다른 시간을 골라 주세요.");
         state.selectedTime = null;
@@ -5601,7 +5634,7 @@ textarea.input {
   setInterval(() => sbPullAll(sbRerenderCurrentView), 4000);
 
   // Auto-update detector for iOS Safari / Home Screen cache
-  const APP_VERSION = "20261231-1120";
+  const APP_VERSION = "20270101-2254";
   let _updateBannerShown = false;
   function showUpdateBanner(newVer) {
     if (_updateBannerShown) return;
