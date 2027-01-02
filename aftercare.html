@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>GINI SHOP · 속눈썹 펌 주의사항</title>
+  <meta name="theme-color" content="#95ACD8" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    :root {
+      --gini: #95ACD8;
+      --gini-dark: #526A99;
+      --gini-soft: #E9EFF9;
+      --bg1: #D8E6F5;
+      --bg2: #EDF3FA;
+      --card: rgba(255, 255, 255, 0.86);
+      --ink: #242A36;
+      --muted: #5A6478;
+      --red: #D64545;
+      --line: rgba(149, 172, 216, 0.28);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(149, 172, 216, 0.42), transparent 46%),
+        radial-gradient(circle at 88% 85%, rgba(173, 198, 232, 0.45), transparent 50%),
+        linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 100%);
+      min-height: 100dvh;
+    }
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 18px 40px rgba(82, 106, 153, 0.14);
+    }
+    .brand {
+      text-align: center;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--gini);
+      margin: 0 0 12px;
+    }
+    .pill {
+      display: table;
+      margin: 0 auto 22px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: rgba(149, 172, 216, 0.42);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-shadow: 0 1px 2px rgba(82, 106, 153, 0.22);
+    }
+    .list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .item {
+      display: flex;
+      gap: 8px;
+      font-size: 14.5px;
+      line-height: 1.58;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+    .dot {
+      color: var(--gini-dark);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .sub {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .warn-box {
+      background: rgba(214, 69, 69, 0.055);
+      border: 1px solid rgba(214, 69, 69, 0.18);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .warn-item {
+      display: flex;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.48;
+      color: var(--red);
+      word-break: keep-all;
+    }
+    .warn-dot {
+      flex-shrink: 0;
+      font-weight: 800;
+    }
+    .insta-footer {
+      text-align: center;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .insta-footer a {
+      color: var(--gini-dark);
+      text-decoration: none;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--gini-dark);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(82, 106, 153, 0.22);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--gini-dark);
+      border: 1px solid var(--line);
+    }
+    .note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h1 class="brand">GINI SHOP</h1>
+      <div class="pill">속눈썹 펌을 이쁘게 유지하는 Tip</div>
+
+      <ul class="list">
+        <li class="item">
+          <span class="dot">•</span>
+          <div>
+            <strong>시술 직후 3시간</strong>은 세안을 하지 않습니다.
+            <span class="sub">(고정하는 시간이 예쁜 컬을 오래 유지합니다)</span>
+          </div>
+        </li>
+        <li class="item">
+          <span class="dot">•</span>
+          <div>눈을 비비거나 문지르는 행동은 컬이 풀리거나 틀어질 수 있으며, 자극으로 인한 모 빠짐 현상이 있을 수 있습니다.</div>
+        </li>
+        <li>
+          <div class="warn-box">
+            <div class="warn-item"><span class="warn-dot">•</span><span>뷰러 사용 금지</span></div>
+            <div class="warn-item"><span class="warn-dot">•</span><span>당일 메이크업은 가능하지만 속눈썹 터치는 가능한 피해주세요</span></div>
+            <div class="warn-item"><span class="warn-dot">•</span><span>세안 후 빗질은 필수 (속눈썹 틀어짐 방지)</span></div>
+            <div class="warn-item"><span class="warn-dot">•</span><span>속눈썹 영양제 관리 필수</span></div>
+          </div>
+        </li>
+        <li class="item">
+          <span class="dot">•</span>
+          <div>오일 클렌징 제품을 사용하면 컬이 금방 풀릴 수 있으니 사용을 자제해 주세요. (클렌징 워터 사용)</div>
+        </li>
+        <li class="item">
+          <span class="dot">•</span>
+          <div>찜질방, 목욕탕 등 덥고 습한 곳을 2~3일 정도 피해 주세요.</div>
+        </li>
+        <li class="item">
+          <span class="dot">•</span>
+          <div>펌은 건강모, 솜털 모두가 파마되며, 시간이 지나면 이중 컬이 생길 수 있으며 이는 자연스러운 현상입니다.</div>
+        </li>
+      </ul>
+
+      <div class="insta-footer">
+        <a href="https://www.instagram.com/lucete_gini/" target="_blank" rel="noopener">@lucete_gini</a>
+      </div>
+    </section>
+
+    <div class="actions">
+      <a class="btn btn-ghost" href="aftercare.jpg" download="GINI_SHOP_속눈썹펌_주의사항.jpg">이미지 저장</a>
+      <a class="btn btn-primary" href="./">예약하기</a>
+    </div>
+    <p class="note">저장 버튼으로 사진첩에 보관해 두시면 편해요 :)</p>
+  </main>
+</body>
+</html>
